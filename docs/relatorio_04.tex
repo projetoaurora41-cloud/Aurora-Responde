@@ -1814,10 +1814,10 @@ Seção~\ref{subsec:dashboard_resultados}.
 
 Os valores exibidos são lidos diretamente da tabela unificada
 \texttt{sinan."VIOLBR"}. O total de notificações apresentado no painel
-(2.987.939) é inferior ao total da base consolidada, de 3.035.710 notificações
-no período 2020--2025 (Seção~\ref{subsec:completude}). A diferença, de 47.771
-notificações, corresponde aos registros sem idade informada (campo
-\texttt{NU\_IDADE\_N} vazio), que o painel não considera. O painel utiliza, para
+(3.078.246) é ligeiramente inferior ao total da base consolidada, de 3.081.965
+notificações no período 2020--2025 (Seção~\ref{subsec:completude}). A diferença,
+de 3.719 notificações, corresponde aos registros sem idade informada (campo
+\texttt{NU\_IDADE\_N} ausente), que o painel não considera. O painel utiliza, para
 o recorte temporal, a coluna \texttt{NU\_ANO}. Os demais indicadores e as
 visualizações derivam, portanto, do conjunto de notificações com idade
 informada, e comparações com o total da base devem levar em conta essa
@@ -2441,10 +2441,9 @@ completude e consistência, foram estruturados três níveis de verificação.
 \subsubsection{Número de registros e ausência de duplicidades}
 
 A base consolidada do SINAN/VIOLBR, no ambiente da plataforma Aurora, reúne
-\textbf{3.035.710 notificações} no período 2020--2025. O Painel de Proteção à
-Infância apresenta, no conjunto informado para esta versão, \textbf{2.987.939 notificações}, pois
-exclui 47.771 registros em que o campo \texttt{NU\_IDADE\_N} contém uma
-cadeia vazia, conforme descrito na
+\textbf{3.081.965 notificações} no período 2020--2025. O Painel de Proteção à
+Infância apresenta \textbf{3.078.246 notificações}, pois exclui 3.719
+registros em que o campo \texttt{NU\_IDADE\_N} está ausente, conforme descrito na
 Seção~\ref{subsec:portal}. A distribuição anual dos registros pode ser
 obtida pela consulta abaixo, que utiliza a coluna \texttt{NU\_ANO}:
 
@@ -2807,11 +2806,9 @@ organizado por fonte de dados; (iii)~um mecanismo de filtros para refinamento
 das análises por localização, período, características da vítima e tipo de
 violência; e (iv)~uma área de importação de arquivos DBC do SINAN, de acesso
 restrito, distinta das funcionalidades de consulta pública aos dados agregados
-na aba Brasil e no painel analítico. O rodapé do painel identifica-o como
-``painel educativo inspirado no Design System gov.br'', com ``dados
-ilustrativos'', e traz referência ao canal de denúncia Disque~100 (anônimo,
-gratuito, 24~horas) --- informação relevante para a correta interpretação dos
-números exibidos nas
+na aba Brasil e no painel analítico. O rodapé do painel traz referência ao canal de
+denúncia Disque~100 (anônimo, gratuito, 24~horas) --- informação relevante para a
+correta interpretação dos números exibidos nas
 Figuras~\ref{fig:dash_casos_estado}--\ref{fig:dash_concentracao_local}.
 
 \subsection{Estrutura e navegação}
@@ -2824,10 +2821,10 @@ segundo nível, pela fonte de dados, compreende:
 \begin{itemize}
   \item Página inicial (rota \texttt{/}) --- apresentação institucional e ponto
   de entrada para o painel analítico;
-  \item Dashboard Aurora (rota \texttt{/dashboards}) --- painel consolidado
+  \item Dashboard Aurora (rota \texttt{/aurora/}) --- painel consolidado
   com indicadores, filtros e gráficos;
   \item Distribuição Geográfica por UF (rota
-  \texttt{/distribuicao-geografica}), organizada em três abas por fonte de
+  \texttt{/aurora/distribuicao-geografica/}), organizada em três abas por fonte de
   dados --- ``Brasil'' (\texttt{fonte=brasil}), ``SINAN''
   (\texttt{fonte=sinan}, área de importação de arquivos DBC, de acesso
   restrito) e ``SIPIA-CT''
@@ -2854,13 +2851,13 @@ plataforma.
 \subsection{Painel analítico (Dashboard Aurora)}
 
 Ao acionar ``Entrar'', o usuário é direcionado ao Dashboard Aurora (rota
-\texttt{/dashboards}), intitulado ``Painel sobre Violência contra Crianças e
+\texttt{/aurora/}), intitulado ``Painel sobre Violência contra Crianças e
 Adolescentes''. O painel é composto por quatro blocos funcionais: indicadores-síntese, filtros, acesso à distribuição geográfica e um conjunto de gráficos
 analíticos.
 
 No topo, quatro cartões de indicadores (KPIs) apresentam: ``Municípios''
-(5.627), ``Notificações'' (2.987.939), ``Violência sexual'' (342.714) e
-``Exploração sexual'' (7.998). Na coluna lateral esquerda, o painel ``Filtros''
+(5.568), ``Notificações'' (3.078.246), ``Violência sexual'' (390.362) e
+``Exploração sexual'' (8.238). Na coluna lateral esquerda, o painel ``Filtros''
 permite refinar a análise por ``Localização'' (UF e, condicionalmente,
 Município), ``Período'' (ano inicial e final), ``Vítima'' (sexo e faixa etária)
 e ``Tipo de violência'' (violência sexual, tráfico, exploração). Logo acima dos
@@ -2869,7 +2866,7 @@ Brasil/SIPIA-CT/SINAN'' conduz ao módulo geográfico, tratado na
 Seção~\ref{ap:aurora-geo}.
 
 A área principal reúne os seguintes gráficos, todos referentes ao período
-2021--2025, compartilhando o mesmo painel de filtros lateral e, na maior parte
+2020--2025, compartilhando o mesmo painel de filtros lateral e, na maior parte
 dos casos, um controle expansível de ``Tabela detalhada'':
 
 \painelDash{figures/Dashboard/Paineis/dash_casos_por_estado.png}
@@ -2899,7 +2896,7 @@ a essa dimensão.
 \subsection{Distribuição temporal}
 \label{ap:aurora-temporal}
 
-A análise temporal das notificações, referente ao período 2021--2025, é
+A análise temporal das notificações, referente ao período 2020--2025, é
 representada por dois gráficos do Dashboard Aurora:
 
 \painelDash{figures/Dashboard/Paineis/dash_evolucao_mensal.png}
@@ -2907,7 +2904,7 @@ representada por dois gráficos do Dashboard Aurora:
 {dash_evolucao_mensal}
 
 \painelDash{figures/Dashboard/Paineis/dash_violencia_por_ano.png}
-{Tipos de Violência por Ano: gráfico de barras empilhadas por natureza da violência (física, psicológica, tortura, sexual, tráfico, negligência, trabalho infantil e outras), permitindo comparar a composição anual das notificações entre 2021 e 2025 e o peso relativo da exploração sexual e do tráfico frente aos demais tipos.}
+{Tipos de Violência por Ano: gráfico de barras empilhadas por natureza da violência (física, psicológica, tortura, sexual, tráfico, negligência, trabalho infantil e outras), permitindo comparar a composição anual das notificações entre 2020 e 2025 e o peso relativo da exploração sexual e do tráfico frente aos demais tipos.}
 {dash_violencia_por_ano}
 
 \subsection{Distribuição geográfica}
@@ -2921,7 +2918,7 @@ filtros lateral do dashboard.
 Na aba ``Brasil'', o conteúdo principal é um mapa coroplético intitulado
 ``Distribuição por UF'', no qual a intensidade da cor representa a faixa de
 notificações; ao passar o cursor sobre uma UF, exibe-se o total
-correspondente, sendo 2.987.939 o total nacional registrado no recorte do
+correspondente, sendo 3.078.246 o total nacional registrado no recorte do
 painel. A legenda define nove faixas, de ``sem dados/0'' a ``265.543 ou mais''.
 Abaixo do mapa, um controle expansível dá acesso à ``Tabela detalhada''.
 
@@ -2951,7 +2948,7 @@ do módulo oferecem a opção ``Voltar ao dashboard''.
 \label{ap:aurora-perfil}
 
 A caracterização do perfil das notificações e das vítimas, referente ao
-período 2021--2025, é apresentada pelos seguintes elementos do Dashboard
+período 2020--2025, é apresentada pelos seguintes elementos do Dashboard
 Aurora, aos quais se somam, para fins de caracterização geográfica e da
 natureza da violência, os gráficos de Notificações por UF, Ranking de
 Municípios, Tipos de Violência e Tipos de Violência por Ano já descritos:
