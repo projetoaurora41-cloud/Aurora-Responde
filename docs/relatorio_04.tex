@@ -233,7 +233,7 @@
     % & \small São Cristóvão/SE \\[4pt]
 
   \sffamily\small\bfseries Data
-    & \small Novenbro/2026 \\[4pt]
+    & \small Novembro/2026 \\[4pt]
 \end{tabular}
 
 \vfill
@@ -286,10 +286,10 @@ interface e da experiência do usuário (UI/UX), o desenvolvimento do
 \textit{backend}, com a implementação das APIs necessárias à integração com a
 base de dados, e o desenvolvimento do \textit{frontend}, com a implementação
 de painéis, filtros interativos e visualizações de dados. Também foram
-conduzidas avaliações de funcionalidade e usabilidade, realizada a publicação
-da plataforma em servidor web temporário e elaborados materiais de apoio e
-manuais de utilização. Os resultados dessas atividades são apresentados em
-detalhe no Apêndice~C --- Plataforma Aurora (Dashboard).
+conduzidas avaliações de funcionalidade e usabilidade, foi realizada a
+publicação da plataforma em servidor web temporário e foram elaborados
+materiais de apoio e manuais de utilização. Os resultados dessas atividades
+são apresentados em detalhe no Apêndice~C --- Plataforma Aurora (Dashboard).
 
 A quarta frente compreende o Aurora Responde (Meta~4), assistente
 conversacional único do Portal Aurora, desenvolvido com roteador
@@ -1615,11 +1615,9 @@ aplicação e acessado por meio de variáveis de ambiente; os dados do SINAN
 painel e pelo assistente, e o modelo de linguagem do assistente é servido
 localmente pelo Ollama. As credenciais e demais informações sensíveis ---
 parâmetros do banco de dados, hosts autorizados, origens confiáveis para
-proteção CSRF, chave secreta, modo de depuração e limites de requisição --- são
-mantidas em arquivo \texttt{.env} localizado no servidor e não são versionadas
-no repositório, permanecendo desacopladas do código-fonte.
+proteção CSRF, chave secreta, modo de depuração e limites de requisição --- são mantidas em arquivo \texttt{.env} localizado no servidor e não são versionadas no repositório, permanecendo desacopladas do código-fonte.
 
-
+A área de importação de arquivos DBC do SINAN é restrita e não integra as funcionalidades de consulta pública do portal.
 % ============================================================
 \clearpage
 \section{Arquitetura, Processos e Componentes Técnicos}
@@ -1774,6 +1772,7 @@ Aurora\textsuperscript{\ref{fn:portal}}:
   coropléticos, manuais e repositório do projeto.
 \end{itemize}
 
+
 % ============================================================
 \clearpage
 \section{Resultados e Produtos}
@@ -1795,10 +1794,10 @@ Figura~\ref{fig:portal_home} apresenta a página inicial (\texttt{/}).
 
 A página inicial concentra a apresentação do Aurora --- missão, instituições
 parceiras e seção \textit{Explore a plataforma} ---, sem exibir indicadores
-numéricos. O acesso ao painel analítico dá-se pelo botão \textit{Entrar} ou
-pelo item \textit{Aurora} da navegação; o assistente e os recursos de apoio
-estão descritos na Seção~\ref{subsec:atividades_meta4} (incluindo Links Úteis
-e Perguntas Frequentes, Seção~\ref{subsubsec:links_faq_meta4}).
+numéricos. O assistente e os recursos de apoio estão descritos na
+Seção~\ref{subsec:atividades_meta4} (incluindo Links Úteis e Perguntas
+Frequentes, Seção~\ref{subsubsec:links_faq_meta4}) e seus resultados na
+Seção~\ref{subsec:resultados_meta4}.
 
 Os indicadores consolidados da Base de Dados Consolidada são apresentados na
 rota \texttt{/aurora/} (Painel sobre Violência contra Crianças e
@@ -1809,23 +1808,20 @@ acompanhados de filtros territoriais, temporais e por tipo de violência. O
 detalhamento dos painéis gráficos é tratado na
 Seção~\ref{subsec:dashboard_resultados}.
 
-% NOTA: Os valores exibidos nos indicadores consolidados referem-se ao
-% período 2021–2025, conforme o recorte temporal padrão adotado pelo
-% Painel de Proteção à Infância. O total consolidado na base --- abrangendo
-% o período completo 2020–2025 --- é de 3.035.710 notificações, conforme
-% documentado na Seção~\ref{subsec:completude}.
-% [VERIFICAR INFORMAÇÃO TÉCNICA] — confirmar com os autores se a diferença
-% entre 2.987.939 (dashboard) e 3.035.710 (base) decorre do ano de 2020
-% excluído do recorte padrão do painel, e inserir nota explicativa no texto.
-
 \telaAurora{figures/portal_metricas.png}
-{Portal Aurora --- indicadores consolidados no painel \texttt{/aurora/}: municípios, notificações, violência sexual e exploração sexual, com filtros e visualizações iniciais (notificações por UF e ranking de municípios). Os valores exibidos referem-se ao período 2021--2025.}
+{Portal Aurora --- indicadores consolidados no painel \texttt{/aurora/}: municípios, notificações, violência sexual e exploração sexual, com filtros e visualizações iniciais (notificações por UF e ranking de municípios).}
 {portal_metricas}
 
 Os valores exibidos são lidos diretamente da tabela unificada
-\texttt{sinan."VIOLBR"}, sendo coerentes com os indicadores de completude
-apresentados na Seção~\ref{subsec:completude}, o que evidencia que mapas,
-dashboard e módulos conversacionais operam sobre a mesma fonte de dados.
+\texttt{sinan."VIOLBR"}. O total de notificações apresentado no painel
+(2.987.939) é inferior ao total da base consolidada, de 3.035.710 notificações
+no período 2020--2025 (Seção~\ref{subsec:completude}). A diferença, de 47.771
+notificações, corresponde aos registros sem idade informada (campo
+\texttt{NU\_IDADE\_N} vazio), que o painel não considera. O painel utiliza, para
+o recorte temporal, a coluna \texttt{NU\_ANO}. Os demais indicadores e as
+visualizações derivam, portanto, do conjunto de notificações com idade
+informada, e comparações com o total da base devem levar em conta essa
+diferença.
 
 \subsection{Mapas}
 \label{subsec:mapas}
@@ -1837,16 +1833,18 @@ analítico. A interface organiza três abas de fonte --- \textit{Brasil},
 \textit{SINAN} e \textit{SIPIA-CT} --- e utiliza mapas coropléticos
 interativos (Leaflet) para apoiar a comparação territorial das ocorrências.
 
-Na aba \textbf{Brasil}, os dados da base SINAN/VIOLBR são apresentados
-inicialmente por Unidade da Federação, com filtros de UF, período (ano inicial
-e final), sexo da vítima, faixa etária e marcadores de violência sexual,
-tráfico e exploração sexual. A Figura~\ref{fig:mapa_violbr_brasil} ilustra a
-visão nacional. Ao selecionar um estado no mapa, a plataforma realiza o
-detalhamento (\emph{drill-down}) até o nível municipal e exibe um painel de
+Na aba \textbf{Brasil}, os dados agregados da base SINAN/VIOLBR são
+apresentados inicialmente por Unidade da Federação, com filtros de UF, período
+(ano inicial e final), sexo da vítima, faixa etária e marcadores de violência
+sexual, tráfico e exploração sexual. A Figura~\ref{fig:mapa_violbr_brasil}
+ilustra a visão nacional. Ao selecionar um estado no mapa, a plataforma realiza
+o detalhamento (\emph{drill-down}) até o nível municipal e exibe um painel de
 leitura com o total de notificações, a participação no total nacional e a
 desagregação por violência sexual, tráfico e exploração sexual, conforme as
 Figuras~\ref{fig:mapa_violbr_municipios} e~\ref{fig:violbr_detalhe} (exemplo
-na Bahia).
+na Bahia). O município é o nível territorial mais detalhado disponível, pois os
+campos de distrito e bairro de ocorrência (\texttt{ID\_DIS\_OCOR} e
+\texttt{ID\_BA\_OCOR}) não estão preenchidos na base importada.
 
 \telaAurora{figures/mapa_brasil_nacional.png}
 {Distribuição Geográfica --- aba Brasil: mapa coroplético nacional (SINAN/VIOLBR) por Unidade da Federação, com painel de filtros territoriais, temporais e por tipo de violência.}
@@ -1862,10 +1860,10 @@ na Bahia).
 
 Na aba \textbf{SIPIA-CT}, o mapa apresenta os registros dos Conselhos
 Tutelares agregados apenas no nível de UF --- sem detalhamento municipal ---,
-com filtros de indicador (direito violado / agente violador e correlatos
-disponíveis na base) e de ano. A Figura~\ref{fig:mapa_sipiact_brasil} mostra a
-visão nacional; a Figura~\ref{fig:mapa_sipiact_estado} exemplifica a seleção
-de um estado, com total de registros e participação no total nacional. O
+com filtros de ano e de indicador: sexo, cor, faixa etária, direito violado e
+agente violador. A Figura~\ref{fig:mapa_sipiact_brasil} mostra a visão
+nacional; a Figura~\ref{fig:mapa_sipiact_estado} exemplifica a seleção de um
+estado, com total de registros e participação no total nacional. O
 detalhamento das demais UFs consta do Apêndice~\ref{ap:sipiact_uf}.
 
 \telaAurora{figures/mapa_sipiact_nacional.png}
@@ -1876,13 +1874,15 @@ detalhamento das demais UFs consta do Apêndice~\ref{ap:sipiact_uf}.
 {Distribuição Geográfica --- aba SIPIA-CT: seleção de uma UF (exemplo: Bahia), com total de registros e participação no total nacional.}
 {mapa_sipiact_estado}
 
-A aba \textbf{SINAN} permanece como área de acesso restrito: não exibe o mapa
-público da aba Brasil e informa que a consulta direta a essa fonte exige
-autenticação, mantendo abertos ao público o painel e as demais visualizações
-geográficas. A Figura~\ref{fig:mapa_sinan_restrito} registra essa tela.
+A aba \textbf{SINAN} corresponde à área de importação de arquivos no formato
+DBC, destinada à atualização da base de dados do projeto. Essa área é restrita
+e não integra as funcionalidades de consulta pública do portal. Os dados do
+SINAN que alimentam os mapas e o painel analítico são públicos e estão
+disponíveis na aba \textbf{Brasil} e no Painel de Proteção à Infância. A
+Figura~\ref{fig:mapa_sinan_restrito} registra a tela da área de importação.
 
 \telaAurora{figures/mapa_sinan_restrito.png}
-{Distribuição Geográfica --- aba SINAN: mensagem de acesso restrito, sem mapa público nesta aba.}
+{{Distribuição Geográfica --- aba SINAN: área restrita de importação de arquivos DBC, destinada à atualização da base de dados do projeto.}}
 {mapa_sinan_restrito}
 
 A nota explicativa técnica que fundamenta essas visualizações reforça a
@@ -1892,75 +1892,19 @@ identificar de forma rápida a distribuição espacial das ocorrências, compara
 diferentes regiões e destacar áreas com maior concentração relativa ou absoluta
 de registros.
 
-\subsubsection{Dashboards priorizados (Meta~2)}
-
-As seis visualizações classificadas como de \textbf{alta prioridade}
-constituem o núcleo mínimo operacional do portal analítico: mapa coroplético
-por Unidade da Federação; ranking de municípios; série temporal das
-notificações; detalhamento dos subtipos de violência sexual; painel de
-encaminhamentos realizados pela rede de proteção; e gráfico de barras
-empilhadas por tipo de violência. As quatro visualizações de \textbf{prioridade
-média} complementam esse núcleo, ampliando o detalhamento analítico quanto ao
-perfil das vítimas e ao refinamento da análise territorial em níveis de
-distrito e bairro. A Tabela~\ref{tab:dashboards} consolida essas
-priorizações.
-
-\begingroup
-\setlength{\tabcolsep}{4pt}
-\renewcommand{\arraystretch}{1.25}
-\footnotesize
-\begin{longtable}{@{}P{1.3cm}P{2.9cm}P{3.3cm}P{4.0cm}P{3.3cm}@{}}
-\caption{Dashboards priorizados do Projeto Aurora}
-\label{tab:dashboards}\\
-\toprule
-\rowcolor{HdrBg}
-\textcolor{white}{\textbf{Prior.}} & \textcolor{white}{\textbf{Dashboard}} & \textcolor{white}{\textbf{Objetivo}} & \textcolor{white}{\textbf{Campos-base}} & \textcolor{white}{\textbf{Filtros analíticos}} \\
-\midrule
-\endfirsthead
-\multicolumn{5}{@{}l}{\footnotesize\sffamily\color{BodyGray}Tabela \thetable{} --- continuação}\\[2pt]
-\toprule
-\rowcolor{HdrBg}
-\textcolor{white}{\textbf{Prior.}} & \textcolor{white}{\textbf{Dashboard}} & \textcolor{white}{\textbf{Objetivo}} & \textcolor{white}{\textbf{Campos-base}} & \textcolor{white}{\textbf{Filtros analíticos}} \\
-\midrule
-\endhead
-\midrule
-\multicolumn{5}{r@{}}{\footnotesize\sffamily\color{BodyGray}continua na próxima página}\\
-\endfoot
-\bottomrule
-\endlastfoot
-\textbf{Alta} & Mapa coroplético por UF & Distribuição macro das notificações no território nacional. & UF de ocorrência, marcadores de violência sexual, tráfico e exploração sexual, datas de ocorrência e notificação. & Ano, mês, tipo de violência, subtipo sexual, sexo e faixa etária. \\
-\rowcolor{RowTint}
-\textbf{Alta} & Ranking de municípios & Identificação dos municípios com maior concentração de casos. & Município e UF de ocorrência, marcadores de violência sexual, tráfico e exploração sexual. & UF, período, tipo de violência, subtipo sexual, faixa etária e sexo. \\
-\textbf{Alta} & Série temporal mensal & Acompanhamento da evolução, do crescimento, da redução e da sazonalidade das notificações. & Data de notificação, semana epidemiológica, data de ocorrência e marcadores de violência sexual, tráfico e exploração sexual. & UF, município, tipo de violência, subtipo sexual, sexo e faixa etária. \\
-\rowcolor{RowTint}
-\textbf{Alta} & Barras por subtipo de violência sexual & Detalhamento em assédio, estupro, pornografia infantil, exploração sexual e outras categorias. & Subtipos de violência sexual. & UF, município, período, sexo, faixa etária e raça/cor. \\
-\textbf{Alta} & Painel de encaminhamentos da rede de proteção & Avaliação da resposta institucional acionada após a notificação. & Encaminhamentos para conselho tutelar, Ministério Público, saúde, assistência social, educação, delegacias e defensoria, combinados com o tipo de violência. & UF, município, período, tipo e subtipo de violência sexual. \\
-\rowcolor{RowTint}
-\textbf{Alta} & Barras empilhadas por tipo de violência & Peso relativo da exploração sexual, do tráfico e dos demais tipos de violência registrados. & Violência física, psicológica, tortura, sexual, tráfico, negligência, trabalho infantil e outras. & UF, município, período, faixa etária e sexo. \\
-\textbf{Média} & Pirâmide etária por faixa etária & Evidenciação das faixas etárias mais vulneráveis. & Data de nascimento, idade, sexo e marcadores de violência sexual, tráfico e exploração sexual. & UF, município, tipo de violência, subtipo sexual e sexo. \\
-\rowcolor{RowTint}
-\textbf{Média} & Perfil da vítima (sexo, raça/cor e escolaridade) & Caracterização sociodemográfica das vítimas. & Sexo, raça/cor, escolaridade e idade, combinados com violência sexual, tráfico e exploração sexual. & UF, município, período, tipo de violência e faixa etária. \\
-\textbf{Média} & Distribuição por local de ocorrência & Contexto territorial e funcional da violência. & Local de ocorrência, local específico, zona, hora e marcadores de violência sexual, tráfico e exploração sexual. & UF, município, período, tipo de violência, sexo e faixa etária. \\
-\rowcolor{RowTint}
-\textbf{Média} & Mapa de calor por distrito ou bairro & Localização de focos territoriais finos de ocorrência. & Distrito e bairro de ocorrência, nome do bairro, zona e marcadores de violência sexual, tráfico e exploração sexual. & UF, município, distrito, tipo de violência, local de ocorrência e período. \\
-\end{longtable}
-\endgroup
-
 \subsection{Dashboard --- Painel de Proteção à Infância}
 \label{subsec:dashboard_resultados}
 
 O Portal Aurora disponibiliza um dashboard analítico --- o \textbf{Painel de
 Proteção à Infância} --- que reúne painéis interativos sobre a evolução
 temporal das notificações, o perfil das vítimas, os tipos e subtipos de
-violência e os encaminhamentos acionados na rede de proteção, complementando
-a leitura espacial oferecida pelos mapas. A Figura~\ref{fig:tela_inicial_dashboard}
-apresenta a tela inicial do dashboard (Início). A Figura~\ref{fig:tela_aurora}
-% CORREÇÃO: "A Figura ~\ref{fig:tela_inicial_aurora}" → "A Figura~\ref{fig:tela_aurora}"
-% (rótulo corrigido para corresponder ao terceiro argumento do \telaAurora;
-%  espaço antes do ~ removido).
-mostra painéis com os indicadores consolidados (notificações, violência sexual,
-exploração sexual e municípios atingidos) e as visualizações de distribuição
-por estado e de ranking de municípios.
+violência e os encaminhamentos acionados na rede de proteção, complementando a
+leitura espacial oferecida pelos mapas. A
+Figura~\ref{fig:tela_inicial_dashboard} apresenta a tela inicial do dashboard
+(Início), e a Figura~\ref{fig:tela_aurora} mostra os painéis com os indicadores
+consolidados (notificações, violência sexual, exploração sexual e municípios
+atingidos) e as visualizações de distribuição por estado e de ranking de
+municípios.
 
 \telaAurora{figures/Dashboard/Aurora_inicio.png}
 {Tela inicial da aplicação.}
@@ -1974,7 +1918,8 @@ Além da visão inicial, o painel articula visualizações complementares que
 aprofundam a leitura dos dados: série temporal mensal das notificações;
 distribuição por tipos e subtipos de violência (com ênfase na violência
 sexual); pirâmide etária por sexo; perfil sociodemográfico das vítimas
-(raça/cor e escolaridade); local e horário de ocorrência; e indicadores de
+(raça/cor e escolaridade); concentração por tipo de local de ocorrência
+(residência, escola, via pública, entre outros); e indicadores de
 encaminhamentos acionados na rede de proteção (saúde, assistência social,
 Conselho Tutelar, Ministério Público e delegacias). O detalhamento de cada
 painel implementado encontra-se sistematizado no Apêndice~\ref{ap:aurora}.
@@ -1982,29 +1927,18 @@ painel implementado encontra-se sistematizado no Apêndice~\ref{ap:aurora}.
 A exploração desses painéis é orientada por filtros compartilhados aplicáveis
 simultaneamente a todas as visualizações: Unidade da Federação, município,
 período (ano inicial e final), sexo da vítima, faixa etária e marcadores
-específicos de violência sexual, tráfico de pessoas e exploração sexual.
+específicos de violência sexual, tráfico de pessoas e exploração sexual. O
+painel foi concebido para transformar o volume de notificações do SINAN/VIOLBR
+em informações de fácil leitura, apoiando pesquisadores, gestores públicos e
+profissionais da rede de proteção na identificação de padrões territoriais e
+temporais e na priorização de ações de prevenção, proteção e enfrentamento.
 
-O Painel de Proteção à Infância foi desenvolvido para transformar o volume de
-notificações do SINAN/VIOLBR em informações de fácil leitura, apoiando
-pesquisadores, gestores públicos e profissionais da rede de proteção na
-identificação de padrões e concentrações de casos, na avaliação situacional
-das violências contra crianças e adolescentes e na formulação de estratégias
-de prevenção, proteção e enfrentamento baseadas em evidências. Entre os
-benefícios do painel, destacam-se: o acompanhamento contínuo da evolução das
-notificações; a identificação de padrões territoriais, sazonalidades e
-alterações no perfil dos casos; a apresentação consolidada de indicadores
-estratégicos em um único ambiente interativo; a aplicação de filtros
-compartilhados para recortes por território, período, sexo, faixa etária e
-tipo de violência; o apoio à elaboração de diagnósticos situacionais e
-relatórios gerenciais; e o suporte à priorização territorial e à avaliação da
-resposta da rede de proteção.
-
-Os indicadores exibidos no Painel de Proteção à Infância são lidos diretamente
-da tabela unificada \texttt{sinan."VIOLBR"}, mantendo coerência com a Base de
-Dados Consolidada (Seção~\ref{sec:arquitetura}) e com as visualizações
-preliminares da Meta~2 (Seção~\ref{subsec:atividades_meta2}), o que assegura
-consistência entre as diferentes formas de exploração dos dados no ecossistema
-do Portal Aurora.
+Os indicadores exibidos no painel são lidos diretamente da tabela unificada
+\texttt{sinan."VIOLBR"}, considerando as notificações com idade informada
+(Seção~\ref{subsec:portal}), em coerência com a Base de Dados Consolidada
+(Seção~\ref{sec:arquitetura}) e com as visualizações preliminares da Meta~2
+(Seção~\ref{subsec:atividades_meta2}), o que mantém a consistência entre as
+diferentes formas de exploração dos dados no Portal Aurora.
 
 Complementarmente, o módulo de visualização geográfica do SIPIA-CT foi
 desenvolvido para tornar acessíveis, em nível estadual, os registros dos
@@ -2015,38 +1949,139 @@ violado. Os dados são lidos do \emph{schema} \texttt{sipiact} da Base de Dados
 Consolidada (Seção~\ref{sec:arquitetura}), em conformidade com a granularidade
 disponível nos dados abertos incorporados ao projeto.
 
-\subsection{Relatórios Analíticos (Meta~2)}
+\subsection{Aurora Responde --- Assistente Conversacional}
+\label{subsec:resultados_meta4}
+
+O Aurora Responde encontra-se disponibilizado no Portal Aurora como página
+inicial, sem exigência de autenticação, e responde a perguntas em linguagem
+natural sobre violência contra crianças e adolescentes, com ênfase em tráfico e
+exploração sexual. Cada resposta indica a fonte consultada --- estatísticas de
+notificações (SINAN/VIOLBR), indicadores dos Conselhos Tutelares (SIPIA-CT),
+legislação ou documentação do produto --- e passa por camada de proteção das
+interações, que inclui limitação de uso, encaminhamento a canais oficiais em
+situações de risco, mitigação de tentativas de manipulação e mascaramento de
+dados pessoais. Foram realizadas avaliações do assistente, abrangendo o
+roteamento entre as fontes, as perguntas de acompanhamento, as recusas por
+escopo e o comportamento dos \textit{guardrails}. A
+Figura~\ref{fig:aurora_responde} apresenta a interface, e a
+Tabela~\ref{tab:produtos_meta4} sintetiza os produtos da Meta~4.
+
+\begin{table}[H]
+\centering
+\caption{Produtos da Meta~4}
+\label{tab:produtos_meta4}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{@{}P{1.4cm}P{5.2cm}P{4.4cm}P{2.6cm}@{}}
+\toprule
+\rowcolor{HdrBg}
+\textcolor{white}{\textbf{Produto}} &
+\textcolor{white}{\textbf{Descrição}} &
+\textcolor{white}{\textbf{Onde consultar}} &
+\textcolor{white}{\textbf{Situação}} \\
+\midrule
+4.1 &
+Assistente virtual de perguntas e respostas integrado ao Portal Aurora &
+Seções~\ref{subsubsec:arquitetura_meta4} a~\ref{subsubsec:guardrails_meta4};
+Figura~\ref{fig:aurora_responde} &
+Disponibilizado \\
+\rowcolor{RowTint}
+--- &
+Páginas de Links Úteis (cerca de trinta recursos) e de Perguntas Frequentes (cerca de cinquenta perguntas) &
+Seção~\ref{subsubsec:links_faq_meta4};
+Figuras~\ref{fig:links_uteis} e~\ref{fig:perguntas_frequentes} &
+Disponibilizado \\
+4.2 &
+Relatório de Monitoramento do Projeto Aurora, referente à Meta~4 &
+Este documento &
+Em entrega \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Propostas da Meta~2 e Situação na Versão~1.0}
 \label{subsec:relatorios_analiticos}
+
+As Tabelas~\ref{tab:dashboards} e~\ref{tab:relatorios} registram as propostas
+formuladas na Meta~2. A coluna \textit{Situação} da
+Tabela~\ref{tab:dashboards} indica o que foi implementado na versão~1.0 do
+painel. O mapa de calor por distrito ou bairro não foi implementado: os campos
+de distrito e bairro de ocorrência não estão preenchidos na base importada, de
+modo que o nível territorial mais detalhado do painel é o município, e a
+concentração é apresentada por tipo de local de ocorrência. As seis
+visualizações de \textbf{alta prioridade} constituem o núcleo mínimo
+operacional do portal analítico, e as quatro de \textbf{prioridade média}
+ampliam o detalhamento quanto ao perfil das vítimas e ao contexto da
+ocorrência.
+
+\begingroup
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.25}
+\footnotesize
+\begin{longtable}{@{}P{1.1cm}P{2.4cm}P{3.0cm}P{3.4cm}P{2.8cm}P{1.8cm}@{}}
+\caption{Dashboards priorizados do Projeto Aurora e situação na versão~1.0}
+\label{tab:dashboards}\\
+\toprule
+\rowcolor{HdrBg}
+\textcolor{white}{\textbf{Prior.}} & \textcolor{white}{\textbf{Dashboard}} & \textcolor{white}{\textbf{Objetivo}} & \textcolor{white}{\textbf{Campos-base}} & \textcolor{white}{\textbf{Filtros analíticos}} & \textcolor{white}{\textbf{Situação}} \\
+\midrule
+\endfirsthead
+\multicolumn{6}{@{}l}{\footnotesize\sffamily\color{BodyGray}Tabela \thetable{} --- continuação}\\[2pt]
+\toprule
+\rowcolor{HdrBg}
+\textcolor{white}{\textbf{Prior.}} & \textcolor{white}{\textbf{Dashboard}} & \textcolor{white}{\textbf{Objetivo}} & \textcolor{white}{\textbf{Campos-base}} & \textcolor{white}{\textbf{Filtros analíticos}} & \textcolor{white}{\textbf{Situação}} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{6}{r@{}}{\footnotesize\sffamily\color{BodyGray}continua na próxima página}\\
+\endfoot
+\bottomrule
+\endlastfoot
+\textbf{Alta} & Mapa coroplético por UF & Distribuição macro das notificações no território nacional. & UF de ocorrência, marcadores de violência sexual, tráfico e exploração sexual, datas de ocorrência e notificação. & Ano, mês, tipo de violência, subtipo sexual, sexo e faixa etária. & Implementado \\
+\rowcolor{RowTint}
+\textbf{Alta} & Ranking de municípios & Identificação dos municípios com maior concentração de casos. & Município e UF de ocorrência, marcadores de violência sexual, tráfico e exploração sexual. & UF, período, tipo de violência, subtipo sexual, faixa etária e sexo. & Implementado \\
+\textbf{Alta} & Série temporal mensal & Acompanhamento da evolução, do crescimento, da redução e da sazonalidade das notificações. & Data de notificação, semana epidemiológica, data de ocorrência e marcadores de violência sexual, tráfico e exploração sexual. & UF, município, tipo de violência, subtipo sexual, sexo e faixa etária. & Implementado \\
+\rowcolor{RowTint}
+\textbf{Alta} & Barras por subtipo de violência sexual & Detalhamento em assédio, estupro, pornografia infantil, exploração sexual e outras categorias. & Subtipos de violência sexual. & UF, município, período, sexo, faixa etária e raça/cor. & Implementado \\
+\textbf{Alta} & Painel de encaminhamentos da rede de proteção & Avaliação da resposta institucional acionada após a notificação. & Encaminhamentos para conselho tutelar, Ministério Público, saúde, assistência social, educação, delegacias e defensoria, combinados com o tipo de violência. & UF, município, período, tipo e subtipo de violência sexual. & Implementado \\
+\rowcolor{RowTint}
+\textbf{Alta} & Barras empilhadas por tipo de violência & Peso relativo da exploração sexual, do tráfico e dos demais tipos de violência registrados. & Violência física, psicológica, tortura, sexual, tráfico, negligência, trabalho infantil e outras. & UF, município, período, faixa etária e sexo. & Implementado \\
+\textbf{Média} & Pirâmide etária por faixa etária & Evidenciação das faixas etárias mais vulneráveis. & Data de nascimento, idade, sexo e marcadores de violência sexual, tráfico e exploração sexual. & UF, município, tipo de violência, subtipo sexual e sexo. & Implementado \\
+\rowcolor{RowTint}
+\textbf{Média} & Perfil da vítima (sexo, raça/cor e escolaridade) & Caracterização sociodemográfica das vítimas. & Sexo, raça/cor, escolaridade e idade, combinados com violência sexual, tráfico e exploração sexual. & UF, município, período, tipo de violência e faixa etária. & Implementado \\
+\textbf{Média} & Distribuição por local de ocorrência & Contexto territorial e funcional da violência. & Local de ocorrência, local específico, zona, hora e marcadores de violência sexual, tráfico e exploração sexual. & UF, município, período, tipo de violência, sexo e faixa etária. & Implementado \\
+\rowcolor{RowTint}
+\textbf{Média} & Mapa de calor por distrito ou bairro & Localização de focos territoriais finos de ocorrência. & Distrito e bairro de ocorrência, nome do bairro, zona e marcadores de violência sexual, tráfico e exploração sexual. & UF, município, distrito, tipo de violência, local de ocorrência e período. & Não implementado \\
+\end{longtable}
+\endgroup
 
 Além dos dashboards, foram formuladas dez propostas de relatórios analíticos,
 cada uma associada a objetivo específico, campos da base, escala geográfica e
-indicadores e formas de visualização sugeridos. Enquanto o dashboard privilegia
-a síntese das informações, a exploração visual e a navegabilidade entre
-recortes, os relatórios analíticos possibilitam maior aprofundamento em
-dimensões temáticas, territoriais, sociodemográficas e gerenciais. As propostas
-organizam-se em três níveis: leitura panorâmica (Panorama Nacional e Painel
-Executivo de Prioridades Territoriais); recortes temáticos (Exploração Sexual,
-Tráfico de Menores, Perfil das Vítimas, Contexto da Ocorrência e Violência de
-Repetição); e vínculos institucionais e fluxos territoriais (Rede de Proteção
-e comparação entre Residência da Vítima e Local da Ocorrência). A
-Tabela~\ref{tab:relatorios} sintetiza as dez propostas.
+indicadores e formas de visualização sugeridos. As propostas organizam-se em
+três níveis: leitura panorâmica (Panorama Nacional e Painel Executivo de
+Prioridades Territoriais); recortes temáticos (Exploração Sexual, Tráfico de
+Crianças e Adolescentes, Perfil das Vítimas, Contexto da Ocorrência e Violência
+de Repetição); e vínculos institucionais e fluxos territoriais (Rede de
+Proteção e comparação entre Residência da Vítima e Local da Ocorrência). A
+Tabela~\ref{tab:relatorios} sintetiza as dez propostas, formuladas na Meta~2.
+As propostas que preveem análise em nível de distrito e bairro dependem do
+preenchimento desses campos na base.
 
 \begingroup
 \setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.25}
 \footnotesize
 \begin{longtable}{@{}P{2.8cm}P{3.3cm}P{2.3cm}P{3.3cm}P{3.0cm}@{}}
-\caption{Relatórios analíticos do Projeto Aurora}
+\caption{Relatórios analíticos propostos na Meta~2}
 \label{tab:relatorios}\\
 \toprule
 \rowcolor{HdrBg}
-\textcolor{white}{\textbf{Relatório}} & \textcolor{white}{\textbf{Objetivo}} & \textcolor{white}{\textbf{Nível geográfico}} & \textcolor{white}{\textbf{Indicadores centrais}} & \textcolor{white}{\textbf{Visualizações}} \\
+\textcolor{white}{\textbf{Relatório}} & \textcolor{white}{\textbf{Objetivo}} & \textcolor{white}{\textbf{Nível geográfico previsto}} & \textcolor{white}{\textbf{Indicadores centrais}} & \textcolor{white}{\textbf{Visualizações}} \\
 \midrule
 \endfirsthead
 \multicolumn{5}{@{}l}{\footnotesize\sffamily\color{BodyGray}Tabela \thetable{} --- continuação}\\[2pt]
 \toprule
 \rowcolor{HdrBg}
-\textcolor{white}{\textbf{Relatório}} & \textcolor{white}{\textbf{Objetivo}} & \textcolor{white}{\textbf{Nível geográfico}} & \textcolor{white}{\textbf{Indicadores centrais}} & \textcolor{white}{\textbf{Visualizações}} \\
+\textcolor{white}{\textbf{Relatório}} & \textcolor{white}{\textbf{Objetivo}} & \textcolor{white}{\textbf{Nível geográfico previsto}} & \textcolor{white}{\textbf{Indicadores centrais}} & \textcolor{white}{\textbf{Visualizações}} \\
 \midrule
 \endhead
 \midrule
@@ -2057,7 +2092,7 @@ Tabela~\ref{tab:relatorios} sintetiza as dez propostas.
 \textbf{Panorama Nacional} & Volume geral, evolução temporal e distribuição territorial das notificações. & Brasil, UF, município, distrito e bairro. & Total de casos; série anual; distribuição por sexo, idade, raça/cor e escolaridade. & Série temporal, mapa coroplético, ranking de municípios e mapa de calor. \\
 \rowcolor{RowTint}
 \textbf{Mapa Estratégico de Exploração Sexual} & Distribuição espacial dos casos com foco em exploração sexual. & UF, município, distrito e bairro. & Total de violência sexual; total de exploração sexual; proporção e concentração territorial. & Mapa de \emph{hot-spots}, barras por subtipo sexual, ranking de bairros e \emph{heatmap} por hora. \\
-\textbf{Mapa Estratégico de Tráfico de Menores} & Distribuição territorial dos casos de tráfico de seres humanos. & UF, município, distrito e bairro. & Total de tráfico; distribuição por faixa etária, sexo e local de ocorrência. & Mapa de incidência, painel por faixa etária, ranking de municípios e distribuição por tipo de local. \\
+\textbf{Mapa Estratégico de Tráfico de Crianças e Adolescentes} & Distribuição territorial dos casos de tráfico de crianças e adolescentes. & UF, município, distrito e bairro. & Total de tráfico; distribuição por faixa etária, sexo e local de ocorrência. & Mapa de incidência, painel por faixa etária, ranking de municípios e distribuição por tipo de local. \\
 \rowcolor{RowTint}
 \textbf{Perfil das Vítimas} & Perfil sociodemográfico das vítimas em exploração sexual e tráfico. & UF, município, distrito e bairro. & Distribuição por idade, sexo, raça/cor, escolaridade e deficiência/transtorno. & Pirâmide etária, barras empilhadas, mapas temáticos e painéis comparativos. \\
 \textbf{Contexto da Ocorrência} & Onde, quando e como a violência acontece. & Município, distrito e bairro. & Frequência por local e zona; meios de agressão; concentração por faixa horária. & \emph{Heatmap} temporal, mapa por local, matriz bairro por tipo de local e barras. \\
@@ -2082,6 +2117,315 @@ podem ser apresentados por meio de mapas coropléticos, rankings, gráficos de
 distribuição e séries históricas, conforme a disponibilidade e a granularidade
 dos dados.
 
+
+% % ============================================================
+% \clearpage
+% \section{Resultados e Produtos}
+% \label{sec:resultados}
+% % ============================================================
+
+% \subsection{Portal Aurora --- Visão Geral e Indicadores Consolidados}
+% \label{subsec:portal}
+
+% O Portal Aurora constitui o ponto de entrada unificado da plataforma: página
+% institucional, painel analítico, distribuição geográfica, assistente
+% conversacional (Aurora Responde) e páginas de apoio (Links Úteis e Perguntas
+% Frequentes), sob a mesma identidade visual e navegação. A
+% Figura~\ref{fig:portal_home} apresenta a página inicial (\texttt{/}).
+
+% \telaAurora{figures/portal_home.png}
+% {Portal Aurora --- página inicial institucional, com apresentação do projeto, parceria MJSP/UFS/UFBA e atalhos para o painel analítico, o Aurora Responde e os Links Úteis.}
+% {portal_home}
+
+% A página inicial concentra a apresentação do Aurora --- missão, instituições
+% parceiras e seção \textit{Explore a plataforma} ---, sem exibir indicadores
+% numéricos. O acesso ao painel analítico dá-se pelo botão \textit{Entrar} ou
+% pelo item \textit{Aurora} da navegação; o assistente e os recursos de apoio
+% estão descritos na Seção~\ref{subsec:atividades_meta4} (incluindo Links Úteis
+% e Perguntas Frequentes, Seção~\ref{subsubsec:links_faq_meta4}).
+
+% Os indicadores consolidados da Base de Dados Consolidada são apresentados na
+% rota \texttt{/aurora/} (Painel sobre Violência contra Crianças e
+% Adolescentes). A Figura~\ref{fig:portal_metricas} mostra a faixa superior do
+% painel, com quatro cartões --- municípios cobertos, total de notificações,
+% violência sexual e exploração sexual --- e o início das visualizações,
+% acompanhados de filtros territoriais, temporais e por tipo de violência. O
+% detalhamento dos painéis gráficos é tratado na
+% Seção~\ref{subsec:dashboard_resultados}.
+
+% % NOTA: Os valores exibidos nos indicadores consolidados referem-se ao
+% % período 2021–2025, conforme o recorte temporal padrão adotado pelo
+% % Painel de Proteção à Infância. O total consolidado na base --- abrangendo
+% % o período completo 2020–2025 --- é de 3.035.710 notificações, conforme
+% % documentado na Seção~\ref{subsec:completude}.
+% % [VERIFICAR INFORMAÇÃO TÉCNICA] — confirmar com os autores se a diferença
+% % entre 2.987.939 (dashboard) e 3.035.710 (base) decorre do ano de 2020
+% % excluído do recorte padrão do painel, e inserir nota explicativa no texto.
+
+% \telaAurora{figures/portal_metricas.png}
+% {Portal Aurora --- indicadores consolidados no painel \texttt{/aurora/}: municípios, notificações, violência sexual e exploração sexual, com filtros e visualizações iniciais (notificações por UF e ranking de municípios). Os valores exibidos referem-se ao período 2021--2025.}
+% {portal_metricas}
+
+% Os valores exibidos são lidos diretamente da tabela unificada
+% \texttt{sinan."VIOLBR"}, sendo coerentes com os indicadores de completude
+% apresentados na Seção~\ref{subsec:completude}, o que evidencia que mapas,
+% dashboard e módulos conversacionais operam sobre a mesma fonte de dados.
+
+% \subsection{Mapas}
+% \label{subsec:mapas}
+
+% A visualização geográfica do Portal Aurora concentra-se na página
+% \textbf{Distribuição Geográfica por UF}
+% (\texttt{/aurora/distribuicao-geografica/}), acessível a partir do painel
+% analítico. A interface organiza três abas de fonte --- \textit{Brasil},
+% \textit{SINAN} e \textit{SIPIA-CT} --- e utiliza mapas coropléticos
+% interativos (Leaflet) para apoiar a comparação territorial das ocorrências.
+
+% Na aba \textbf{Brasil}, os dados da base SINAN/VIOLBR são apresentados
+% inicialmente por Unidade da Federação, com filtros de UF, período (ano inicial
+% e final), sexo da vítima, faixa etária e marcadores de violência sexual,
+% tráfico e exploração sexual. A Figura~\ref{fig:mapa_violbr_brasil} ilustra a
+% visão nacional. Ao selecionar um estado no mapa, a plataforma realiza o
+% detalhamento (\emph{drill-down}) até o nível municipal e exibe um painel de
+% leitura com o total de notificações, a participação no total nacional e a
+% desagregação por violência sexual, tráfico e exploração sexual, conforme as
+% Figuras~\ref{fig:mapa_violbr_municipios} e~\ref{fig:violbr_detalhe} (exemplo
+% na Bahia).
+
+% \telaAurora{figures/mapa_brasil_nacional.png}
+% {Distribuição Geográfica --- aba Brasil: mapa coroplético nacional (SINAN/VIOLBR) por Unidade da Federação, com painel de filtros territoriais, temporais e por tipo de violência.}
+% {mapa_violbr_brasil}
+
+% \telaAurora{figures/mapa_brasil_municipios.png}
+% {Distribuição Geográfica --- aba Brasil: detalhamento (\emph{drill-down}) municipal após a seleção de uma UF (exemplo: Bahia). O detalhamento das demais unidades federativas consta do Apêndice~\ref{ap:sinan_uf}.}
+% {mapa_violbr_municipios}
+
+% \telaAurora{figures/mapa_brasil_detalhe.png}
+% {Distribuição Geográfica --- aba Brasil: painel de leitura da UF selecionada, com total de notificações, participação no total nacional e desagregação por violência sexual, tráfico e exploração sexual.}
+% {violbr_detalhe}
+
+% Na aba \textbf{SIPIA-CT}, o mapa apresenta os registros dos Conselhos
+% Tutelares agregados apenas no nível de UF --- sem detalhamento municipal ---,
+% com filtros de indicador (direito violado / agente violador e correlatos
+% disponíveis na base) e de ano. A Figura~\ref{fig:mapa_sipiact_brasil} mostra a
+% visão nacional; a Figura~\ref{fig:mapa_sipiact_estado} exemplifica a seleção
+% de um estado, com total de registros e participação no total nacional. O
+% detalhamento das demais UFs consta do Apêndice~\ref{ap:sipiact_uf}.
+
+% \telaAurora{figures/mapa_sipiact_nacional.png}
+% {Distribuição Geográfica --- aba SIPIA-CT: mapa coroplético nacional por UF, com aviso de granularidade estadual e filtros de indicador e ano.}
+% {mapa_sipiact_brasil}
+
+% \telaAurora{figures/mapa_sipiact_detalhe.png}
+% {Distribuição Geográfica --- aba SIPIA-CT: seleção de uma UF (exemplo: Bahia), com total de registros e participação no total nacional.}
+% {mapa_sipiact_estado}
+
+% A aba \textbf{SINAN} permanece como área de acesso restrito: não exibe o mapa
+% público da aba Brasil e informa que a consulta direta a essa fonte exige
+% autenticação, mantendo abertos ao público o painel e as demais visualizações
+% geográficas. A Figura~\ref{fig:mapa_sinan_restrito} registra essa tela.
+
+% \telaAurora{figures/mapa_sinan_restrito.png}
+% {Distribuição Geográfica --- aba SINAN: mensagem de acesso restrito, sem mapa público nesta aba.}
+% {mapa_sinan_restrito}
+
+% A nota explicativa técnica que fundamenta essas visualizações reforça a
+% adequação do uso de mapas coropléticos para a representação de dados agregados
+% por recortes territoriais, como Unidades da Federação e municípios, permitindo
+% identificar de forma rápida a distribuição espacial das ocorrências, comparar
+% diferentes regiões e destacar áreas com maior concentração relativa ou absoluta
+% de registros.
+
+% \subsubsection{Dashboards priorizados (Meta~2)}
+
+% As seis visualizações classificadas como de \textbf{alta prioridade}
+% constituem o núcleo mínimo operacional do portal analítico: mapa coroplético
+% por Unidade da Federação; ranking de municípios; série temporal das
+% notificações; detalhamento dos subtipos de violência sexual; painel de
+% encaminhamentos realizados pela rede de proteção; e gráfico de barras
+% empilhadas por tipo de violência. As quatro visualizações de \textbf{prioridade
+% média} complementam esse núcleo, ampliando o detalhamento analítico quanto ao
+% perfil das vítimas e ao refinamento da análise territorial em níveis de
+% distrito e bairro. A Tabela~\ref{tab:dashboards} consolida essas
+% priorizações.
+
+% \begingroup
+% \setlength{\tabcolsep}{4pt}
+% \renewcommand{\arraystretch}{1.25}
+% \footnotesize
+% \begin{longtable}{@{}P{1.3cm}P{2.9cm}P{3.3cm}P{4.0cm}P{3.3cm}@{}}
+% \caption{Dashboards priorizados do Projeto Aurora}
+% \label{tab:dashboards}\\
+% \toprule
+% \rowcolor{HdrBg}
+% \textcolor{white}{\textbf{Prior.}} & \textcolor{white}{\textbf{Dashboard}} & \textcolor{white}{\textbf{Objetivo}} & \textcolor{white}{\textbf{Campos-base}} & \textcolor{white}{\textbf{Filtros analíticos}} \\
+% \midrule
+% \endfirsthead
+% \multicolumn{5}{@{}l}{\footnotesize\sffamily\color{BodyGray}Tabela \thetable{} --- continuação}\\[2pt]
+% \toprule
+% \rowcolor{HdrBg}
+% \textcolor{white}{\textbf{Prior.}} & \textcolor{white}{\textbf{Dashboard}} & \textcolor{white}{\textbf{Objetivo}} & \textcolor{white}{\textbf{Campos-base}} & \textcolor{white}{\textbf{Filtros analíticos}} \\
+% \midrule
+% \endhead
+% \midrule
+% \multicolumn{5}{r@{}}{\footnotesize\sffamily\color{BodyGray}continua na próxima página}\\
+% \endfoot
+% \bottomrule
+% \endlastfoot
+% \textbf{Alta} & Mapa coroplético por UF & Distribuição macro das notificações no território nacional. & UF de ocorrência, marcadores de violência sexual, tráfico e exploração sexual, datas de ocorrência e notificação. & Ano, mês, tipo de violência, subtipo sexual, sexo e faixa etária. \\
+% \rowcolor{RowTint}
+% \textbf{Alta} & Ranking de municípios & Identificação dos municípios com maior concentração de casos. & Município e UF de ocorrência, marcadores de violência sexual, tráfico e exploração sexual. & UF, período, tipo de violência, subtipo sexual, faixa etária e sexo. \\
+% \textbf{Alta} & Série temporal mensal & Acompanhamento da evolução, do crescimento, da redução e da sazonalidade das notificações. & Data de notificação, semana epidemiológica, data de ocorrência e marcadores de violência sexual, tráfico e exploração sexual. & UF, município, tipo de violência, subtipo sexual, sexo e faixa etária. \\
+% \rowcolor{RowTint}
+% \textbf{Alta} & Barras por subtipo de violência sexual & Detalhamento em assédio, estupro, pornografia infantil, exploração sexual e outras categorias. & Subtipos de violência sexual. & UF, município, período, sexo, faixa etária e raça/cor. \\
+% \textbf{Alta} & Painel de encaminhamentos da rede de proteção & Avaliação da resposta institucional acionada após a notificação. & Encaminhamentos para conselho tutelar, Ministério Público, saúde, assistência social, educação, delegacias e defensoria, combinados com o tipo de violência. & UF, município, período, tipo e subtipo de violência sexual. \\
+% \rowcolor{RowTint}
+% \textbf{Alta} & Barras empilhadas por tipo de violência & Peso relativo da exploração sexual, do tráfico e dos demais tipos de violência registrados. & Violência física, psicológica, tortura, sexual, tráfico, negligência, trabalho infantil e outras. & UF, município, período, faixa etária e sexo. \\
+% \textbf{Média} & Pirâmide etária por faixa etária & Evidenciação das faixas etárias mais vulneráveis. & Data de nascimento, idade, sexo e marcadores de violência sexual, tráfico e exploração sexual. & UF, município, tipo de violência, subtipo sexual e sexo. \\
+% \rowcolor{RowTint}
+% \textbf{Média} & Perfil da vítima (sexo, raça/cor e escolaridade) & Caracterização sociodemográfica das vítimas. & Sexo, raça/cor, escolaridade e idade, combinados com violência sexual, tráfico e exploração sexual. & UF, município, período, tipo de violência e faixa etária. \\
+% \textbf{Média} & Distribuição por local de ocorrência & Contexto territorial e funcional da violência. & Local de ocorrência, local específico, zona, hora e marcadores de violência sexual, tráfico e exploração sexual. & UF, município, período, tipo de violência, sexo e faixa etária. \\
+% \rowcolor{RowTint}
+% \textbf{Média} & Mapa de calor por distrito ou bairro & Localização de focos territoriais finos de ocorrência. & Distrito e bairro de ocorrência, nome do bairro, zona e marcadores de violência sexual, tráfico e exploração sexual. & UF, município, distrito, tipo de violência, local de ocorrência e período. \\
+% \end{longtable}
+% \endgroup
+
+% \subsection{Dashboard --- Painel de Proteção à Infância}
+% \label{subsec:dashboard_resultados}
+
+% O Portal Aurora disponibiliza um dashboard analítico --- o \textbf{Painel de
+% Proteção à Infância} --- que reúne painéis interativos sobre a evolução
+% temporal das notificações, o perfil das vítimas, os tipos e subtipos de
+% violência e os encaminhamentos acionados na rede de proteção, complementando
+% a leitura espacial oferecida pelos mapas. A Figura~\ref{fig:tela_inicial_dashboard}
+% apresenta a tela inicial do dashboard (Início). A Figura~\ref{fig:tela_aurora}
+% % CORREÇÃO: "A Figura ~\ref{fig:tela_inicial_aurora}" → "A Figura~\ref{fig:tela_aurora}"
+% % (rótulo corrigido para corresponder ao terceiro argumento do \telaAurora;
+% %  espaço antes do ~ removido).
+% mostra painéis com os indicadores consolidados (notificações, violência sexual,
+% exploração sexual e municípios atingidos) e as visualizações de distribuição
+% por estado e de ranking de municípios.
+
+% \telaAurora{figures/Dashboard/Aurora_inicio.png}
+% {Tela inicial da aplicação.}
+% {tela_inicial_dashboard}
+
+% \telaAurora{figures/Dashboard/Aurora_aurora.png}
+% {Tela com painéis de indicadores consolidados, filtros territoriais e temporais, distribuição de casos por estado e ranking de municípios.}
+% {tela_aurora}
+
+% Além da visão inicial, o painel articula visualizações complementares que
+% aprofundam a leitura dos dados: série temporal mensal das notificações;
+% distribuição por tipos e subtipos de violência (com ênfase na violência
+% sexual); pirâmide etária por sexo; perfil sociodemográfico das vítimas
+% (raça/cor e escolaridade); local e horário de ocorrência; e indicadores de
+% encaminhamentos acionados na rede de proteção (saúde, assistência social,
+% Conselho Tutelar, Ministério Público e delegacias). O detalhamento de cada
+% painel implementado encontra-se sistematizado no Apêndice~\ref{ap:aurora}.
+
+% A exploração desses painéis é orientada por filtros compartilhados aplicáveis
+% simultaneamente a todas as visualizações: Unidade da Federação, município,
+% período (ano inicial e final), sexo da vítima, faixa etária e marcadores
+% específicos de violência sexual, tráfico de pessoas e exploração sexual.
+
+% O Painel de Proteção à Infância foi desenvolvido para transformar o volume de
+% notificações do SINAN/VIOLBR em informações de fácil leitura, apoiando
+% pesquisadores, gestores públicos e profissionais da rede de proteção na
+% identificação de padrões e concentrações de casos, na avaliação situacional
+% das violências contra crianças e adolescentes e na formulação de estratégias
+% de prevenção, proteção e enfrentamento baseadas em evidências. Entre os
+% benefícios do painel, destacam-se: o acompanhamento contínuo da evolução das
+% notificações; a identificação de padrões territoriais, sazonalidades e
+% alterações no perfil dos casos; a apresentação consolidada de indicadores
+% estratégicos em um único ambiente interativo; a aplicação de filtros
+% compartilhados para recortes por território, período, sexo, faixa etária e
+% tipo de violência; o apoio à elaboração de diagnósticos situacionais e
+% relatórios gerenciais; e o suporte à priorização territorial e à avaliação da
+% resposta da rede de proteção.
+
+% Os indicadores exibidos no Painel de Proteção à Infância são lidos diretamente
+% da tabela unificada \texttt{sinan."VIOLBR"}, mantendo coerência com a Base de
+% Dados Consolidada (Seção~\ref{sec:arquitetura}) e com as visualizações
+% preliminares da Meta~2 (Seção~\ref{subsec:atividades_meta2}), o que assegura
+% consistência entre as diferentes formas de exploração dos dados no ecossistema
+% do Portal Aurora.
+
+% Complementarmente, o módulo de visualização geográfica do SIPIA-CT foi
+% desenvolvido para tornar acessíveis, em nível estadual, os registros dos
+% Conselhos Tutelares sobre violações de direitos de crianças e adolescentes,
+% permitindo a comparação territorial entre fontes e o acompanhamento de
+% indicadores como agente violador, faixa etária, sexo, cor/raça e direito
+% violado. Os dados são lidos do \emph{schema} \texttt{sipiact} da Base de Dados
+% Consolidada (Seção~\ref{sec:arquitetura}), em conformidade com a granularidade
+% disponível nos dados abertos incorporados ao projeto.
+
+% \subsection{Relatórios Analíticos (Meta~2)}
+% \label{subsec:relatorios_analiticos}
+
+% Além dos dashboards, foram formuladas dez propostas de relatórios analíticos,
+% cada uma associada a objetivo específico, campos da base, escala geográfica e
+% indicadores e formas de visualização sugeridos. Enquanto o dashboard privilegia
+% a síntese das informações, a exploração visual e a navegabilidade entre
+% recortes, os relatórios analíticos possibilitam maior aprofundamento em
+% dimensões temáticas, territoriais, sociodemográficas e gerenciais. As propostas
+% organizam-se em três níveis: leitura panorâmica (Panorama Nacional e Painel
+% Executivo de Prioridades Territoriais); recortes temáticos (Exploração Sexual,
+% Tráfico de Menores, Perfil das Vítimas, Contexto da Ocorrência e Violência de
+% Repetição); e vínculos institucionais e fluxos territoriais (Rede de Proteção
+% e comparação entre Residência da Vítima e Local da Ocorrência). A
+% Tabela~\ref{tab:relatorios} sintetiza as dez propostas.
+
+% \begingroup
+% \setlength{\tabcolsep}{4pt}
+% \renewcommand{\arraystretch}{1.25}
+% \footnotesize
+% \begin{longtable}{@{}P{2.8cm}P{3.3cm}P{2.3cm}P{3.3cm}P{3.0cm}@{}}
+% \caption{Relatórios analíticos do Projeto Aurora}
+% \label{tab:relatorios}\\
+% \toprule
+% \rowcolor{HdrBg}
+% \textcolor{white}{\textbf{Relatório}} & \textcolor{white}{\textbf{Objetivo}} & \textcolor{white}{\textbf{Nível geográfico}} & \textcolor{white}{\textbf{Indicadores centrais}} & \textcolor{white}{\textbf{Visualizações}} \\
+% \midrule
+% \endfirsthead
+% \multicolumn{5}{@{}l}{\footnotesize\sffamily\color{BodyGray}Tabela \thetable{} --- continuação}\\[2pt]
+% \toprule
+% \rowcolor{HdrBg}
+% \textcolor{white}{\textbf{Relatório}} & \textcolor{white}{\textbf{Objetivo}} & \textcolor{white}{\textbf{Nível geográfico}} & \textcolor{white}{\textbf{Indicadores centrais}} & \textcolor{white}{\textbf{Visualizações}} \\
+% \midrule
+% \endhead
+% \midrule
+% \multicolumn{5}{r@{}}{\footnotesize\sffamily\color{BodyGray}continua na próxima página}\\
+% \endfoot
+% \bottomrule
+% \endlastfoot
+% \textbf{Panorama Nacional} & Volume geral, evolução temporal e distribuição territorial das notificações. & Brasil, UF, município, distrito e bairro. & Total de casos; série anual; distribuição por sexo, idade, raça/cor e escolaridade. & Série temporal, mapa coroplético, ranking de municípios e mapa de calor. \\
+% \rowcolor{RowTint}
+% \textbf{Mapa Estratégico de Exploração Sexual} & Distribuição espacial dos casos com foco em exploração sexual. & UF, município, distrito e bairro. & Total de violência sexual; total de exploração sexual; proporção e concentração territorial. & Mapa de \emph{hot-spots}, barras por subtipo sexual, ranking de bairros e \emph{heatmap} por hora. \\
+% \textbf{Mapa Estratégico de Tráfico de Menores} & Distribuição territorial dos casos de tráfico de seres humanos. & UF, município, distrito e bairro. & Total de tráfico; distribuição por faixa etária, sexo e local de ocorrência. & Mapa de incidência, painel por faixa etária, ranking de municípios e distribuição por tipo de local. \\
+% \rowcolor{RowTint}
+% \textbf{Perfil das Vítimas} & Perfil sociodemográfico das vítimas em exploração sexual e tráfico. & UF, município, distrito e bairro. & Distribuição por idade, sexo, raça/cor, escolaridade e deficiência/transtorno. & Pirâmide etária, barras empilhadas, mapas temáticos e painéis comparativos. \\
+% \textbf{Contexto da Ocorrência} & Onde, quando e como a violência acontece. & Município, distrito e bairro. & Frequência por local e zona; meios de agressão; concentração por faixa horária. & \emph{Heatmap} temporal, mapa por local, matriz bairro por tipo de local e barras. \\
+% \rowcolor{RowTint}
+% \textbf{Violência de Repetição} & Persistência territorial e recorrência da violência. & UF, município, distrito e bairro. & Total de casos recorrentes; proporção de repetição; ranking de territórios com maior reincidência. & Mapa de recorrência, ranking territorial e série temporal. \\
+% \textbf{Perfil do Provável Autor} & Vínculos relacionais e características do provável autor. & UF, município, distrito e bairro. & Vínculo com a vítima; sexo do autor; suspeita de uso de álcool; ciclo de vida do autor. & Matriz autor-vítima, ranking de vínculos e mapas por tipo de autor. \\
+% \rowcolor{RowTint}
+% \textbf{Rede de Proteção} & Acionamento da rede institucional após a notificação. & UF, município, distrito e bairro. & Total de encaminhamentos por rede; cobertura institucional por território. & Painel de cobertura, mapa de resposta e matriz tipo de violência por encaminhamento. \\
+% \textbf{Residência vs.\ Local da Ocorrência} & Comparação entre território de residência e de ocorrência para detectar deslocamentos e áreas de risco. & UF, município, distrito e bairro. & Coincidência residência-ocorrência; fluxos entre bairros e municípios. & Fluxo origem-destino, mapa comparativo e painéis territoriais. \\
+% \rowcolor{RowTint}
+% \textbf{Painel Executivo de Prioridades Territoriais} & Consolidação dos principais indicadores para decisão estratégica. & Brasil, UF, município, distrito e bairro. & Total de notificações; exploração sexual; tráfico; repetição; perfil; cobertura de encaminhamentos. & Dashboard executivo, ranking de áreas críticas, semáforos territoriais e mapas multicamadas. \\
+% \end{longtable}
+% \endgroup
+
+% Adicionalmente, a estrutura analítica do SIPIA-CT permite a elaboração de
+% relatórios voltados à caracterização e à comparação territorial das violações
+% de direitos registradas pelos Conselhos Tutelares, explorando a distribuição
+% dos registros por Unidade da Federação e ano, os direitos violados com maior
+% frequência, os principais agentes violadores registrados e o perfil das
+% crianças e adolescentes segundo faixa etária, sexo e cor/raça. Esses produtos
+% podem ser apresentados por meio de mapas coropléticos, rankings, gráficos de
+% distribuição e séries históricas, conforme a disponibilidade e a granularidade
+% dos dados.
+
 % ============================================================
 \clearpage
 \section{Análises e Discussões}
@@ -2097,14 +2441,36 @@ completude e consistência, foram estruturados três níveis de verificação.
 \subsubsection{Número de registros e ausência de duplicidades}
 
 A base consolidada do SINAN/VIOLBR, no ambiente da plataforma Aurora, reúne
-\textbf{3.035.710 notificações} no período 2020--2025, conforme documentado na
-apresentação da plataforma de chats e nos entregáveis técnicos, correspondendo
-ao total de linhas efetivamente lidas pela aplicação nos módulos de dashboard,
-mapas e chats. Nas tabelas derivadas de séries diárias, o Dicionário de Dados
-registra explicitamente que as estruturas \texttt{EVENT\_DAILY\_FORECASTS}
+\textbf{3.035.710 notificações} no período 2020--2025. O Painel de Proteção à
+Infância apresenta, no conjunto informado para esta versão, \textbf{2.987.939 notificações}, pois
+exclui 47.771 registros em que o campo \texttt{NU\_IDADE\_N} contém uma
+cadeia vazia, conforme descrito na
+Seção~\ref{subsec:portal}. A distribuição anual dos registros pode ser
+obtida pela consulta abaixo, que utiliza a coluna \texttt{NU\_ANO}:
+
+\begin{Verbatim}[breaklines=true, breakanywhere=true, breaksymbolleft={}, fontsize=\small]
+SELECT "NU_ANO", COUNT(*) AS total,
+COUNT(*) FILTER (WHERE "NU_IDADE_N" = '') AS sem_idade,
+COUNT(*) FILTER (WHERE "NU_IDADE_N" <> '' OR "NU_IDADE_N" IS NULL) AS no_painel
+FROM sinan."VIOLBR" GROUP BY "NU_ANO" ORDER BY "NU_ANO";
+\end{Verbatim}
+
+A consulta distingue cadeias vazias de valores SQL \texttt{NULL}: estes
+últimos estão incluídos na coluna \texttt{no\_painel}. Portanto, essa
+coluna não equivale necessariamente ao total de notificações com idade
+conhecida. O preenchimento da idade também não comprova, por si só, que
+o registro se refere a criança ou adolescente; o recorte etário precisa ser
+interpretado conforme as regras de seleção efetivamente aplicadas. A
+distribuição anual será incorporada após a consolidação dos resultados da
+consulta. Não se atribui a diferença entre os totais à exclusão de um ano.
+
+Nas tabelas derivadas de séries diárias, o Dicionário de Dados registra
+explicitamente que as estruturas \texttt{EVENT\_DAILY\_FORECASTS}
 (102.101 linhas) e \texttt{VIOLBR\_DAILY\_FORECASTS} (204.529 linhas)
-encontram-se sem duplicados, o que implica verificação prévia de unicidade por
-par (município, data).
+encontram-se sem duplicados, segundo a documentação dessas estruturas. Essa informação se restringe às
+tabelas derivadas e não permite concluir, isoladamente, que não existam
+duplicidades na tabela principal de notificações. A chave utilizada na
+verificação deve acompanhar o respectivo registro de validação.
 
 \subsubsection{Campos ausentes e regras de tratamento}
 
@@ -2130,34 +2496,44 @@ de notificação, sinalizando-se e tratando-se os registros que violam essa
 regra; coerência entre faixa etária e data de nascimento, quando ambos os
 campos estão disponíveis, com sinalização de casos discrepantes; e conferência
 da validade de códigos de UF e município com base em tabelas de referência,
-reduzindo o risco de municípios inexistentes ou códigos desatualizados. O
-conjunto dessas validações contribui para assegurar que a Base de Dados
-Consolidada atenda a requisitos estruturais e a critérios mínimos de qualidade
-para uso analítico e para a alimentação de dashboards e assistentes virtuais.
+reduzindo o risco de municípios inexistentes ou códigos desatualizados. A divergência anteriormente identificada na contagem de municípios de
+Sergipe foi corrigida. Essas verificações apoiam o controle de qualidade,
+mas sua descrição não substitui a apresentação das quantidades de registros
+sinalizados e do tratamento aplicado a cada inconsistência.
+
+\subsection{Avaliação do Aurora Responde}
+\label{subsec:avaliacao_meta4_resultados}
+
+A avaliação do Aurora Responde foi realizada por meio de bateria de perguntas
+executada conforme o roteiro \url{docs/roteiro-testes-aurora.md}, abrangendo a
+cobertura do roteamento entre as quatro rotas (dados SINAN/VIOLBR, SIPIA-CT,
+legislação e documentação do produto), as perguntas de acompanhamento
+(\textit{follow-ups}) multiturno, as recusas por escopo e o comportamento dos
+\textit{guardrails}. Os testes foram conduzidos pela equipe do projeto, e os
+resultados foram registrados. Os conteúdos do assistente refletem a curadoria
+realizada pela equipe, e a validação institucional do corpus e do repositório
+de recuperação permanece como atividade pendente
+(Tabela~\ref{tab:sintese_meta4}).
 
 \subsection{Potencial de Aplicação para o MJSP}
 \label{subsec:aplicacao_mjsp}
-% CORREÇÃO: Abertura da seção especificada com referência direta ao produto
-%           do Projeto Aurora, em lugar de afirmação genérica sobre dashboards.
 
 No contexto do Projeto Aurora, o Painel de Proteção à Infância favorece a
 visualização rápida de concentração territorial, evolução temporal, distribuição
 e composição das ocorrências, permitindo identificar áreas prioritárias,
-tendências e padrões recorrentes a partir dos dados disponíveis. Os relatórios
-analíticos ampliam a capacidade de interpretação ao integrar dimensões
-geográficas, sociodemográficas, contextuais e institucionais, possibilitando
-explorar, de forma combinada, a distribuição territorial dos casos de
-exploração sexual e tráfico de menores, o perfil das vítimas, a recorrência
-das situações de violência e os encaminhamentos realizados para a rede de
-proteção.
+tendências e padrões recorrentes a partir dos dados disponíveis. As propostas de relatórios
+analíticos da Meta~2 indicam possibilidades de aprofundamento que integram dimensões geográficas, sociodemográficas, contextuais e institucionais,
+possibilitando explorar, de forma combinada, a distribuição territorial dos
+casos de exploração sexual e tráfico de crianças e adolescentes, o perfil das
+vítimas, a recorrência das situações de violência e os encaminhamentos
+realizados para a rede de proteção.
 
-A documentação indica ainda que a camada analítica do portal é complementada
-pelo Aurora Responde, assistente virtual para consultas em linguagem natural,
-cuja efetividade está diretamente relacionada à qualidade da organização,
-estruturação e documentação dos dados e produtos analíticos disponibilizados.
-A definição prévia de dashboards, indicadores e relatórios contribui para
-estabelecer uma base informacional consistente para as consultas realizadas por
-meio desse canal.
+A camada analítica do portal é complementada pelo Aurora Responde, assistente
+virtual para consultas em linguagem natural, cuja efetividade está diretamente
+relacionada à qualidade da organização, estruturação e documentação dos dados e
+produtos analíticos disponibilizados. A definição prévia de dashboards,
+indicadores e relatórios contribui para estabelecer uma base informacional
+consistente para as consultas realizadas por meio desse canal.
 
 Quanto ao SIPIA-CT, a análise territorial dos direitos violados e dos agentes
 violadores possibilita identificar diferenças entre as Unidades da Federação e
@@ -2170,28 +2546,196 @@ crianças e adolescentes, atuando o SIPIA-CT como fonte complementar ao
 SINAN/VIOLBR.
 
 Em conjunto, a integração entre portal analítico, relatórios estruturados,
-base de dados unificada e mecanismos de avaliação das respostas automatizadas
-tende a ampliar a confiabilidade do uso da informação em um domínio sensível,
-oferecendo ao MJSP instrumentos organizados para leitura territorial das
-ocorrências, definição de prioridades analíticas, articulação institucional e
-qualificação de estratégias de prevenção, proteção e enfrentamento das
-violações de direitos de crianças e adolescentes.
+base de dados unificada e mecanismos de proteção das interações no assistente
+conversacional organiza o acesso à informação em um domínio sensível, oferecendo ao MJSP instrumentos organizados para leitura
+territorial das ocorrências, definição de prioridades analíticas, articulação
+institucional e qualificação de estratégias de prevenção, proteção e
+enfrentamento das violações de direitos de crianças e adolescentes.
+
+\subsection{Limitações e Cuidados de Interpretação}
+\label{subsec:limitacoes_analiticas}
+
+Os resultados devem ser interpretados como notificações e registros das fontes
+consultadas, e não automaticamente como contagens de pessoas distintas ou de
+todos os episódios de violência ocorridos. Comparações entre painel, mapas e
+assistente exigem verificar a fonte, o período, o recorte etário e as regras de
+inclusão utilizadas em cada consulta. O compartilhamento do mesmo banco de
+dados não garante, por si só, igualdade entre os totais apresentados.
+
+Os mapas e rankings baseados em totais descrevem a distribuição dos registros.
+Esses totais não constituem, isoladamente, taxas de incidência nem medidas de
+risco populacional. Os encaminhamentos registrados também não demonstram, por
+si sós, atendimento efetivo ou efetividade da rede de proteção. Os registros do
+SINAN/VIOLBR e do SIPIA-CT devem ser examinados como fontes complementares,
+sem pressupor equivalência entre suas unidades de registro ou somar seus totais
+como se representassem ocorrências distintas.
+
+O nível territorial mais detalhado disponível para o painel SINAN/VIOLBR é o
+município, pois os campos de distrito e bairro não vieram preenchidos na base
+importada. O Dashboard~10 apresenta agrupamentos por tipo de local de
+ocorrência, e não um mapa de calor geográfico. As visualizações do SIPIA-CT
+permanecem agregadas por Unidade da Federação.
+
+No Aurora Responde, a seleção de ferramentas por regras, a recuperação lexical
+de documentos e as instruções fornecidas ao modelo de linguagem constituem
+mecanismos de controle, mas não asseguram correção de toda resposta possível.
+A indicação de uma fonte deve ser distinguida da verificação de que essa fonte
+sustenta integralmente a resposta. Os testes realizados se restringem aos casos
+exercitados pela equipe, sem autorizar a generalização dos resultados a todas
+as formulações de perguntas.
+
+As proteções das interações também possuem limites: a detecção de injeção de
+instruções é heurística; o mascaramento descrito abrange os identificadores
+previstos na implementação; a limitação de requisições atua na camada de
+aplicação e permite requisições quando o cache está indisponível; e a supressão
+de contagens baixas foi descrita para a prosa do assistente, não como política
+uniforme de todos os componentes do portal. Essas características devem ser
+consideradas na operação e no aperfeiçoamento da plataforma.
+
+
+% % ============================================================
+% \clearpage
+% \section{Análises e Discussões}
+% \label{sec:analises}
+% % ============================================================
+
+% \subsection{Indicadores de Completude e Consistência}
+% \label{subsec:completude}
+
+% Em atendimento à necessidade de apresentação de indicadores objetivos de
+% completude e consistência, foram estruturados três níveis de verificação.
+
+% \subsubsection{Número de registros e ausência de duplicidades}
+
+% A base consolidada do SINAN/VIOLBR, no ambiente da plataforma Aurora, reúne
+% \textbf{3.035.710 notificações} no período 2020--2025, conforme documentado na
+% apresentação da plataforma de chats e nos entregáveis técnicos, correspondendo
+% ao total de linhas efetivamente lidas pela aplicação nos módulos de dashboard,
+% mapas e chats. Nas tabelas derivadas de séries diárias, o Dicionário de Dados
+% registra explicitamente que as estruturas \texttt{EVENT\_DAILY\_FORECASTS}
+% (102.101 linhas) e \texttt{VIOLBR\_DAILY\_FORECASTS} (204.529 linhas)
+% encontram-se sem duplicados, o que implica verificação prévia de unicidade por
+% par (município, data).
+
+% \subsubsection{Campos ausentes e regras de tratamento}
+
+% O processo de ETL aplicado na consolidação da base inclui: padronização de
+% códigos e textos (uso de \texttt{TRIM}, \texttt{UPPER}, \texttt{LPAD} e
+% mapeamentos de categorias) para reduzir variações de grafia e preenchimento em
+% campos categóricos; tratamento de campos vazios e valores ausentes, com
+% distinção entre ``não informado'', ``ignorado'' e ``não se aplica'', de acordo
+% com o dicionário do SINAN e o Dicionário de Dados do Projeto Aurora; e
+% construção de rotinas internas de monitoramento de completude por grupo de
+% campos (por exemplo, perfil da vítima, caracterização da violência, rede de
+% proteção), permitindo quantificar, para cada variável, a proporção de registros
+% preenchidos. Essas rotinas orientam tanto a depuração da base quanto a
+% interpretação dos dashboards, uma vez que indicadores com baixa completude são
+% destacados nas análises técnicas, evitando leituras indevidas de ausência de
+% notificação como ausência de ocorrência.
+
+% \subsubsection{Validações de consistência}
+
+% Foram adotados, entre outros, os seguintes critérios de validação: coerência
+% temporal, com verificação de que a data de ocorrência não é posterior à data
+% de notificação, sinalizando-se e tratando-se os registros que violam essa
+% regra; coerência entre faixa etária e data de nascimento, quando ambos os
+% campos estão disponíveis, com sinalização de casos discrepantes; e conferência
+% da validade de códigos de UF e município com base em tabelas de referência,
+% reduzindo o risco de municípios inexistentes ou códigos desatualizados. O
+% conjunto dessas validações contribui para assegurar que a Base de Dados
+% Consolidada atenda a requisitos estruturais e a critérios mínimos de qualidade
+% para uso analítico e para a alimentação de dashboards e assistentes virtuais.
+
+% \subsection{Potencial de Aplicação para o MJSP}
+% \label{subsec:aplicacao_mjsp}
+% % CORREÇÃO: Abertura da seção especificada com referência direta ao produto
+% %           do Projeto Aurora, em lugar de afirmação genérica sobre dashboards.
+
+% No contexto do Projeto Aurora, o Painel de Proteção à Infância favorece a
+% visualização rápida de concentração territorial, evolução temporal, distribuição
+% e composição das ocorrências, permitindo identificar áreas prioritárias,
+% tendências e padrões recorrentes a partir dos dados disponíveis. Os relatórios
+% analíticos ampliam a capacidade de interpretação ao integrar dimensões
+% geográficas, sociodemográficas, contextuais e institucionais, possibilitando
+% explorar, de forma combinada, a distribuição territorial dos casos de
+% exploração sexual e tráfico de menores, o perfil das vítimas, a recorrência
+% das situações de violência e os encaminhamentos realizados para a rede de
+% proteção.
+
+% A documentação indica ainda que a camada analítica do portal é complementada
+% pelo Aurora Responde, assistente virtual para consultas em linguagem natural,
+% cuja efetividade está diretamente relacionada à qualidade da organização,
+% estruturação e documentação dos dados e produtos analíticos disponibilizados.
+% A definição prévia de dashboards, indicadores e relatórios contribui para
+% estabelecer uma base informacional consistente para as consultas realizadas por
+% meio desse canal.
+
+% Quanto ao SIPIA-CT, a análise territorial dos direitos violados e dos agentes
+% violadores possibilita identificar diferenças entre as Unidades da Federação e
+% subsidiar a definição de recortes prioritários para investigação,
+% acompanhamento e monitoramento, enquanto os indicadores de faixa etária, sexo
+% e cor/raça permitem caracterizar os grupos representados nos registros. A
+% integração dessas informações com as demais fontes do Projeto Aurora contribui
+% para a construção de uma visão mais abrangente das violações de direitos de
+% crianças e adolescentes, atuando o SIPIA-CT como fonte complementar ao
+% SINAN/VIOLBR.
+
+% Em conjunto, a integração entre portal analítico, relatórios estruturados,
+% base de dados unificada e mecanismos de avaliação das respostas automatizadas
+% tende a ampliar a confiabilidade do uso da informação em um domínio sensível,
+% oferecendo ao MJSP instrumentos organizados para leitura territorial das
+% ocorrências, definição de prioridades analíticas, articulação institucional e
+% qualificação de estratégias de prevenção, proteção e enfrentamento das
+% violações de direitos de crianças e adolescentes.
 
 % ============================================================
 \clearpage
 \section{Considerações Finais}
 \label{sec:consideracoes}
 % ============================================================
-% CORREÇÃO: Seção expandida com inclusão da Meta 4 e indicação de
-%           pendências e próximos encaminhamentos.
 
-Este relatório apresentou, de maneira articulada, a consolidação da Base de Dados do Projeto Aurora, a integração de fontes de dados além do SINAN, os indicadores de completude e consistência da base, a documentação técnica associada e as propostas e implementações de visualizações --- mapas, dashboards e relatórios analíticos --- desenvolvidas no âmbito das Metas~1, 2 e~3. Adicionalmente, registrou os avanços obtidos na Meta~4, correspondente ao Aurora Responde, assistente conversacional único integrado ao Portal Aurora, com roteamento determinístico entre as fontes disponíveis, camada de \textit{guardrails} de segurança e disponibilização das páginas complementares de Links Úteis e Perguntas Frequentes.
+Este relatório apresentou, de maneira articulada, a consolidação da Base de
+Dados do Projeto Aurora, a integração de fontes de dados além do SINAN, os
+indicadores de completude e consistência da base, a documentação técnica
+associada e as propostas e implementações de visualizações --- mapas,
+dashboards e relatórios analíticos --- desenvolvidas no âmbito das
+Metas~1,~2 e~3. Adicionalmente, registrou os avanços obtidos na Meta~4,
+correspondente ao Aurora Responde, assistente conversacional único integrado ao
+Portal Aurora, com roteamento entre as fontes disponíveis, mecanismos de
+proteção das interações e disponibilização das páginas de Links Úteis e
+Perguntas Frequentes.
 
-O documento dialoga diretamente com o Relatório Parcial de Cumprimento do Objeto e com a Nota Técnica 16/2026, demonstrando que a base consolidada constitui um artefato efetivamente em uso, que sustenta as visualizações, as análises e os módulos conversacionais do Projeto Aurora.
+O documento registra que as observações formuladas pelo MJSP na Nota Técnica
+nº~16/2026/CPETP/CGETP/DEMIG/SENAJUS/MJ, referentes à Meta~1, foram objeto do
+Relatório Técnico Complementar de julho de 2026. A base consolidada
+constitui um artefato efetivamente em uso, sustentando as visualizações, as
+análises e o assistente conversacional do Projeto Aurora.
 
-Registram-se como pendentes a validação institucional do corpus do RAG jurídico pelo MJSP e a realização da varredura de segurança dos documentos do RAG, conforme indicado na Tabela~\ref{tab:sintese_meta4}. Essas atividades constituem os principais encaminhamentos previstos para a próxima etapa de
-execução do TED. A equipe permanece à disposição do MJSP para prestar
-quaisquer esclarecimentos adicionais.
+A versão atual do Aurora Responde foi submetida a avaliações de roteamento
+entre fontes, perguntas de acompanhamento, recusas por escopo e comportamento
+dos mecanismos de proteção. Registram-se como pendentes a validação
+institucional do corpus do RAG jurídico pelo MJSP e a realização da varredura
+de segurança dos documentos do RAG, conforme indicado na
+Tabela~\ref{tab:sintese_meta4}. Essas atividades constituem os principais
+encaminhamentos previstos para a próxima etapa de aperfeiçoamento da
+plataforma. A equipe permanece à disposição do MJSP para prestar quaisquer
+esclarecimentos adicionais.
+
+% % ============================================================
+% \clearpage
+% \section{Considerações Finais}
+% \label{sec:consideracoes}
+% % ============================================================
+% % CORREÇÃO: Seção expandida com inclusão da Meta 4 e indicação de
+% %           pendências e próximos encaminhamentos.
+
+% Este relatório apresentou, de maneira articulada, a consolidação da Base de Dados do Projeto Aurora, a integração de fontes de dados além do SINAN, os indicadores de completude e consistência da base, a documentação técnica associada e as propostas e implementações de visualizações --- mapas, dashboards e relatórios analíticos --- desenvolvidas no âmbito das Metas~1, 2 e~3. Adicionalmente, registrou os avanços obtidos na Meta~4, correspondente ao Aurora Responde, assistente conversacional único integrado ao Portal Aurora, com roteamento determinístico entre as fontes disponíveis, camada de \textit{guardrails} de segurança e disponibilização das páginas complementares de Links Úteis e Perguntas Frequentes.
+
+% O documento dialoga diretamente com o Relatório Parcial de Cumprimento do Objeto e com a Nota Técnica 16/2026, demonstrando que a base consolidada constitui um artefato efetivamente em uso, que sustenta as visualizações, as análises e os módulos conversacionais do Projeto Aurora.
+
+% Registram-se como pendentes a validação institucional do corpus do RAG jurídico pelo MJSP e a realização da varredura de segurança dos documentos do RAG, conforme indicado na Tabela~\ref{tab:sintese_meta4}. Essas atividades constituem os principais encaminhamentos previstos para a próxima etapa de
+% execução do TED. A equipe permanece à disposição do MJSP para prestar
+% quaisquer esclarecimentos adicionais.
 
 % ============================================================
 \clearpage
@@ -2212,149 +2756,62 @@ normativos e aos endereços eletrônicos citados ao longo deste relatório.
   em:
   \url{https://dados.gov.br/dados/conjuntos-dados/sistema-de-informacao-para-a-infancia-e-adolescencia---modulo-conselho-tutelar---sipiact}.
 
-  \item Portal do Projeto Aurora --- repositório de documentação técnica e
-  artefatos do projeto. Disponível em:
-  \url{http://www.projetoauroramjsp.com.br} (acesso restrito, mediante
+  \item Portal do Projeto Aurora --- documentação técnica e artefatos do
+  projeto. Disponível em:
+  \url{https://www.projetoauroramjsp.com.br} (acesso restrito, mediante
   \textit{token}).
 
   \item BRASIL. Lei n.\,8.069, de 13 de julho de 1990 --- Estatuto da Criança
   e do Adolescente (ECA).
 
-  % CORREÇÃO: Código Civil complementado com número de lei e ano.
   \item BRASIL. Lei n.\,10.406, de 10 de janeiro de 2002 --- Código Civil.
 
-  % CORREÇÃO: Código Penal complementado com número do Decreto-Lei e ano.
   \item BRASIL. Decreto-Lei n.\,2.848, de 7 de dezembro de 1940 --- Código
   Penal.
 
   \item BRASIL. Lei n.\,13.344, de 6 de outubro de 2016 --- dispõe sobre
-  prevenção e repressão ao tráfico interno e internacional de pessoas.
+  prevenção e repressão ao tráfico interno e internacional de pessoas e dá
+  outras providências.
 
-  \item Nota Técnica nº~16/2026/CPETP/CGETP/DEMIG/SENAJUS/MJ, Processo
-  Administrativo nº~08026.000195/2025-78.
+  \item Nota Técnica 16/2026/CPETP/CGETP/DEMIG/SENAJUS/MJ, Processo Administrativo 08026.000195/2025-78.
 
-  % [VALIDAR COM OS AUTORES] — Complementar com destinatário, remetente,
-  % data completa e assunto do ofício.
-  \item Ofício nº~9/2026.
+  % \item Ofício 9/2026. [Completar: destinatário, remetente, data e assunto.]
+
+  % \item [Referência ao modelo Jurema-7B, se disponível publicamente.]
+
+  % \item [Referência ao Design System gov.br, se citado como fonte visual.]
 \end{itemize}
 
-% ============================================================
-\appendix
-\clearpage
-% ============================================================
-\section{Mapas VIOLBR (SINAN) por Unidade da Federação}
-\label{ap:sinan_uf}
-% ============================================================
-
-Este apêndice reúne as visualizações territoriais geradas pelo mapa
-coroplético VIOLBR (SINAN) para cada Unidade da Federação, obtidas por meio
-do detalhamento (\emph{drill-down}) a partir do mapa nacional apresentado na
-Figura~\ref{fig:mapa_violbr_brasil}. Cada figura apresenta a distribuição
-municipal das notificações no estado selecionado, acompanhada do painel lateral
-com o total de notificações da unidade federativa, sua participação no total
-nacional e a desagregação por violência sexual, tráfico e exploração sexual. O
-estado da Bahia é apresentado, a título de exemplo do recurso de detalhamento,
-na Figura~\ref{fig:mapa_violbr_municipios}.
-
-\mapaUF{figures/Mapas/SINAN/UF/violbr_uf_ac.png}{Acre (AC)}{Mapa VIOLBR (SINAN)}{sinanuf_ac}
-\mapaUF{figures/Mapas/SINAN/UF/violbr_uf_al.png}{Alagoas (AL)}{Mapa VIOLBR (SINAN)}{sinanuf_al}
-\mapaUF{figures/Mapas/SINAN/UF/violbr_uf_ap.png}{Amapá (AP)}{Mapa VIOLBR (SINAN)}{sinanuf_ap}
-\mapaUF{figures/Mapas/SINAN/UF/violbr_uf_am.png}{Amazonas (AM)}{Mapa VIOLBR (SINAN)}{sinanuf_am}
-% (sem captura disponível para Bahia (BA) — ver Figura~\ref{fig:mapa_violbr_municipios})
-\mapaUF{figures/Mapas/SINAN/UF/violbr_uf_ce.png}{Ceará (CE)}{Mapa VIOLBR (SINAN)}{sinanuf_ce}
-\mapaUF{figures/Mapas/SINAN/UF/violbr_uf_df.png}{Distrito Federal (DF)}{Mapa VIOLBR (SINAN)}{sinanuf_df}
-\mapaUF{figures/Mapas/SINAN/UF/violbr_uf_es.png}{Espírito Santo (ES)}{Mapa VIOLBR (SINAN)}{sinanuf_es}
-\mapaUF{figures/Mapas/SINAN/UF/violbr_uf_go.png}{Goiás (GO)}{Mapa VIOLBR (SINAN)}{sinanuf_go}
-\mapaUF{figures/Mapas/SINAN/UF/violbr_uf_ma.png}{Maranhão (MA)}{Mapa VIOLBR (SINAN)}{sinanuf_ma}
-\mapaUF{figures/Mapas/SINAN/UF/violbr_uf_mt.png}{Mato Grosso (MT)}{Mapa VIOLBR (SINAN)}{sinanuf_mt}
-\mapaUF{figures/Mapas/SINAN/UF/violbr_uf_ms.png}{Mato Grosso do Sul (MS)}{Mapa VIOLBR (SINAN)}{sinanuf_ms}
-\mapaUF{figures/Mapas/SINAN/UF/violbr_uf_mg.png}{Minas Gerais (MG)}{Mapa VIOLBR (SINAN)}{sinanuf_mg}
-\mapaUF{figures/Mapas/SINAN/UF/violbr_uf_pa.png}{Pará (PA)}{Mapa VIOLBR (SINAN)}{sinanuf_pa}
-\mapaUF{figures/Mapas/SINAN/UF/violbr_uf_pb.png}{Paraíba (PB)}{Mapa VIOLBR (SINAN)}{sinanuf_pb}
-\mapaUF{figures/Mapas/SINAN/UF/violbr_uf_pr.png}{Paraná (PR)}{Mapa VIOLBR (SINAN)}{sinanuf_pr}
-\mapaUF{figures/Mapas/SINAN/UF/violbr_uf_pe.png}{Pernambuco (PE)}{Mapa VIOLBR (SINAN)}{sinanuf_pe}
-\mapaUF{figures/Mapas/SINAN/UF/violbr_uf_pi.png}{Piauí (PI)}{Mapa VIOLBR (SINAN)}{sinanuf_pi}
-\mapaUF{figures/Mapas/SINAN/UF/violbr_uf_rj.png}{Rio de Janeiro (RJ)}{Mapa VIOLBR (SINAN)}{sinanuf_rj}
-\mapaUF{figures/Mapas/SINAN/UF/violbr_uf_rn.png}{Rio Grande do Norte (RN)}{Mapa VIOLBR (SINAN)}{sinanuf_rn}
-\mapaUF{figures/Mapas/SINAN/UF/violbr_uf_rs.png}{Rio Grande do Sul (RS)}{Mapa VIOLBR (SINAN)}{sinanuf_rs}
-\mapaUF{figures/Mapas/SINAN/UF/violbr_uf_ro.png}{Rondônia (RO)}{Mapa VIOLBR (SINAN)}{sinanuf_ro}
-\mapaUF{figures/Mapas/SINAN/UF/violbr_uf_rr.png}{Roraima (RR)}{Mapa VIOLBR (SINAN)}{sinanuf_rr}
-\mapaUF{figures/Mapas/SINAN/UF/violbr_uf_sc.png}{Santa Catarina (SC)}{Mapa VIOLBR (SINAN)}{sinanuf_sc}
-\mapaUF{figures/Mapas/SINAN/UF/violbr_uf_sp.png}{São Paulo (SP)}{Mapa VIOLBR (SINAN)}{sinanuf_sp}
-\mapaUF{figures/Mapas/SINAN/UF/violbr_uf_se.png}{Sergipe (SE)}{Mapa VIOLBR (SINAN)}{sinanuf_se}
-\mapaUF{figures/Mapas/SINAN/UF/violbr_uf_to.png}{Tocantins (TO)}{Mapa VIOLBR (SINAN)}{sinanuf_to}
 
 % ============================================================
-\clearpage
-\section{Mapas SIPIA-CT por Unidade da Federação}
-\label{ap:sipiact_uf}
-% ============================================================
-
-Este apêndice reúne as visualizações territoriais geradas pelo mapa
-coroplético do SIPIA-CT para cada Unidade da Federação, a partir do mapa
-nacional apresentado na Figura~\ref{fig:mapa_sipiact_brasil}. Considerando que
-os dados abertos do SIPIA-CT encontram-se estruturados em nível de Unidade da
-Federação, cada figura apresenta o total de registros do estado selecionado e
-sua participação no total nacional, segundo o indicador escolhido no painel
-de filtros.
-
-\mapaUF{figures/Mapas/SIPIACT/UF/sipiact_uf_ac.png}{Acre (AC)}{Mapa SIPIA-CT (Conselho Tutelar)}{sipiauf_ac}
-\mapaUF{figures/Mapas/SIPIACT/UF/sipiact_uf_al.png}{Alagoas (AL)}{Mapa SIPIA-CT (Conselho Tutelar)}{sipiauf_al}
-\mapaUF{figures/Mapas/SIPIACT/UF/sipiact_uf_ap.png}{Amapá (AP)}{Mapa SIPIA-CT (Conselho Tutelar)}{sipiauf_ap}
-\mapaUF{figures/Mapas/SIPIACT/UF/sipiact_uf_am.png}{Amazonas (AM)}{Mapa SIPIA-CT (Conselho Tutelar)}{sipiauf_am}
-\mapaUF{figures/Mapas/SIPIACT/UF/sipiact_uf_ba.png}{Bahia (BA)}{Mapa SIPIA-CT (Conselho Tutelar)}{sipiauf_ba}
-\mapaUF{figures/Mapas/SIPIACT/UF/sipiact_uf_ce.png}{Ceará (CE)}{Mapa SIPIA-CT (Conselho Tutelar)}{sipiauf_ce}
-\mapaUF{figures/Mapas/SIPIACT/UF/sipiact_uf_df.png}{Distrito Federal (DF)}{Mapa SIPIA-CT (Conselho Tutelar)}{sipiauf_df}
-\mapaUF{figures/Mapas/SIPIACT/UF/sipiact_uf_es.png}{Espírito Santo (ES)}{Mapa SIPIA-CT (Conselho Tutelar)}{sipiauf_es}
-\mapaUF{figures/Mapas/SIPIACT/UF/sipiact_uf_go.png}{Goiás (GO)}{Mapa SIPIA-CT (Conselho Tutelar)}{sipiauf_go}
-\mapaUF{figures/Mapas/SIPIACT/UF/sipiact_uf_ma.png}{Maranhão (MA)}{Mapa SIPIA-CT (Conselho Tutelar)}{sipiauf_ma}
-\mapaUF{figures/Mapas/SIPIACT/UF/sipiact_uf_mt.png}{Mato Grosso (MT)}{Mapa SIPIA-CT (Conselho Tutelar)}{sipiauf_mt}
-\mapaUF{figures/Mapas/SIPIACT/UF/sipiact_uf_ms.png}{Mato Grosso do Sul (MS)}{Mapa SIPIA-CT (Conselho Tutelar)}{sipiauf_ms}
-\mapaUF{figures/Mapas/SIPIACT/UF/sipiact_uf_mg.png}{Minas Gerais (MG)}{Mapa SIPIA-CT (Conselho Tutelar)}{sipiauf_mg}
-\mapaUF{figures/Mapas/SIPIACT/UF/sipiact_uf_pa.png}{Pará (PA)}{Mapa SIPIA-CT (Conselho Tutelar)}{sipiauf_pa}
-\mapaUF{figures/Mapas/SIPIACT/UF/sipiact_uf_pb.png}{Paraíba (PB)}{Mapa SIPIA-CT (Conselho Tutelar)}{sipiauf_pb}
-\mapaUF{figures/Mapas/SIPIACT/UF/sipiact_uf_pr.png}{Paraná (PR)}{Mapa SIPIA-CT (Conselho Tutelar)}{sipiauf_pr}
-\mapaUF{figures/Mapas/SIPIACT/UF/sipiact_uf_pe.png}{Pernambuco (PE)}{Mapa SIPIA-CT (Conselho Tutelar)}{sipiauf_pe}
-\mapaUF{figures/Mapas/SIPIACT/UF/sipiact_uf_pi.png}{Piauí (PI)}{Mapa SIPIA-CT (Conselho Tutelar)}{sipiauf_pi}
-\mapaUF{figures/Mapas/SIPIACT/UF/sipiact_uf_rj.png}{Rio de Janeiro (RJ)}{Mapa SIPIA-CT (Conselho Tutelar)}{sipiauf_rj}
-\mapaUF{figures/Mapas/SIPIACT/UF/sipiact_uf_rn.png}{Rio Grande do Norte (RN)}{Mapa SIPIA-CT (Conselho Tutelar)}{sipiauf_rn}
-\mapaUF{figures/Mapas/SIPIACT/UF/sipiact_uf_rs.png}{Rio Grande do Sul (RS)}{Mapa SIPIA-CT (Conselho Tutelar)}{sipiauf_rs}
-\mapaUF{figures/Mapas/SIPIACT/UF/sipiact_uf_ro.png}{Rondônia (RO)}{Mapa SIPIA-CT (Conselho Tutelar)}{sipiauf_ro}
-\mapaUF{figures/Mapas/SIPIACT/UF/sipiact_uf_rr.png}{Roraima (RR)}{Mapa SIPIA-CT (Conselho Tutelar)}{sipiauf_rr}
-\mapaUF{figures/Mapas/SIPIACT/UF/sipiact_uf_sc.png}{Santa Catarina (SC)}{Mapa SIPIA-CT (Conselho Tutelar)}{sipiauf_sc}
-\mapaUF{figures/Mapas/SIPIACT/UF/sipiact_uf_sp.png}{São Paulo (SP)}{Mapa SIPIA-CT (Conselho Tutelar)}{sipiauf_sp}
-\mapaUF{figures/Mapas/SIPIACT/UF/sipiact_uf_se.png}{Sergipe (SE)}{Mapa SIPIA-CT (Conselho Tutelar)}{sipiauf_se}
-\mapaUF{figures/Mapas/SIPIACT/UF/sipiact_uf_to.png}{Tocantins (TO)}{Mapa SIPIA-CT (Conselho Tutelar)}{sipiauf_to}
-
 \clearpage
 \section{Plataforma Aurora (Dashboard)}
 \label{ap:aurora}
 % ============================================================
-% CORREÇÃO: Hierarquia de seções corrigida: \subsubsection{} substituído por
-%           \subsection{} em todo o Apêndice C, gerando numeração correta
-%           (C.1, C.2, ... em vez de C.0.1, C.0.2, ...).
 
 \subsection{Visão geral}
 
 A Plataforma Aurora é apresentada, em sua página inicial, como uma plataforma
 integrada de apoio à análise de registros para orientação de respostas e ações
 de proteção a crianças e adolescentes no Brasil, com ênfase na exploração
-sexual e no tráfico de menores. Foi desenvolvida em parceria entre o
-Ministério da Justiça e Segurança Pública (MJSP), a Universidade Federal de
-Sergipe (UFS) e a Universidade Federal da Bahia (UFBA), com a finalidade de
-integrar e analisar dados públicos sobre violência contra crianças e
-adolescentes no país.
+sexual e no tráfico de crianças e adolescentes. Foi desenvolvida em parceria
+entre o Ministério da Justiça e Segurança Pública (MJSP), a Universidade
+Federal de Sergipe (UFS) e a Universidade Federal da Bahia (UFBA), com a
+finalidade de integrar e analisar dados públicos sobre violência contra
+crianças e adolescentes no país.
 
 Os principais recursos identificados são: (i)~um painel analítico com
 indicadores agregados e gráficos sobre notificações de violência;
 (ii)~um módulo de distribuição geográfica por Unidade da Federação (UF),
 organizado por fonte de dados; (iii)~um mecanismo de filtros para refinamento
 das análises por localização, período, características da vítima e tipo de
-violência; e (iv)~uma área de acesso restrito vinculada ao SINAN. O rodapé do
-painel identifica-o como ``painel educativo inspirado no Design System gov.br'',
-com ``dados ilustrativos'', e traz referência ao canal de denúncia Disque~100
-(anônimo, gratuito, 24~horas) --- informação relevante para a correta
-interpretação dos números exibidos nas
+violência; e (iv)~uma área de importação de arquivos DBC do SINAN, de acesso
+restrito, distinta das funcionalidades de consulta pública aos dados agregados
+na aba Brasil e no painel analítico. O rodapé do painel identifica-o como
+``painel educativo inspirado no Design System gov.br'', com ``dados
+ilustrativos'', e traz referência ao canal de denúncia Disque~100 (anônimo,
+gratuito, 24~horas) --- informação relevante para a correta interpretação dos
+números exibidos nas
 Figuras~\ref{fig:dash_casos_estado}--\ref{fig:dash_concentracao_local}.
 
 \subsection{Estrutura e navegação}
@@ -2372,7 +2829,8 @@ segundo nível, pela fonte de dados, compreende:
   \item Distribuição Geográfica por UF (rota
   \texttt{/distribuicao-geografica}), organizada em três abas por fonte de
   dados --- ``Brasil'' (\texttt{fonte=brasil}), ``SINAN''
-  (\texttt{fonte=sinan}, acesso restrito) e ``SIPIA-CT''
+  (\texttt{fonte=sinan}, área de importação de arquivos DBC, de acesso
+  restrito) e ``SIPIA-CT''
   (\texttt{fonte=sipia-ct}, sem detalhamento municipal);
   \item Tela ``SIPIA-CT'' (rota \texttt{/sipia-ct}), com conteúdo idêntico ao
   da aba homônima.
@@ -2445,7 +2903,7 @@ A análise temporal das notificações, referente ao período 2021--2025, é
 representada por dois gráficos do Dashboard Aurora:
 
 \painelDash{figures/Dashboard/Paineis/dash_evolucao_mensal.png}
-{Distribuição Mensal: gráfico de linhas com séries ``Violência sexual'', ``Tráfico'' e ``Exploração sexual'', evidenciando a evolução, a sazonalidade e a possível defasagem entre ocorrência e notificação mês a mês.}
+{Distribuição Mensal: gráfico de linhas com séries ``Violência sexual'', ``Tráfico'' e ``Exploração sexual'', evidenciando a evolução e a sazonalidade das notificações mês a mês.}
 {dash_evolucao_mensal}
 
 \painelDash{figures/Dashboard/Paineis/dash_violencia_por_ano.png}
@@ -2463,14 +2921,16 @@ filtros lateral do dashboard.
 Na aba ``Brasil'', o conteúdo principal é um mapa coroplético intitulado
 ``Distribuição por UF'', no qual a intensidade da cor representa a faixa de
 notificações; ao passar o cursor sobre uma UF, exibe-se o total
-correspondente, sendo 2.987.939 o total nacional registrado. A legenda define
-nove faixas, de ``sem dados/0'' a ``265.543 ou mais''. Abaixo do mapa, um
-controle expansível dá acesso à ``Tabela detalhada''.
+correspondente, sendo 2.987.939 o total nacional registrado no recorte do
+painel. A legenda define nove faixas, de ``sem dados/0'' a ``265.543 ou mais''.
+Abaixo do mapa, um controle expansível dá acesso à ``Tabela detalhada''.
 
-Na aba ``SINAN'', em lugar do mapa, exibe-se um formulário de acesso restrito
-(``A área de dados do SINAN é restrita. Entre com seu usuário e senha para
-continuar. Os painéis e mapas continuam abertos ao público.''), com os campos
-``Usuário'' e ``Senha'' e o botão ``Entrar''.
+Na aba ``SINAN'', em lugar do mapa, exibe-se a área de importação de arquivos
+DBC, de acesso restrito (``A área de dados do SINAN é restrita. Entre com seu
+usuário e senha para continuar. Os painéis e mapas continuam abertos ao
+público.''), com os campos ``Usuário'' e ``Senha'' e o botão ``Entrar''. Essa
+área destina-se à atualização da base de dados do projeto, e não à consulta
+pública aos dados agregados, que estão disponíveis na aba Brasil.
 
 Na aba ``SIPIA-CT'', um aviso informa que os registros dos Conselhos Tutelares
 estão disponíveis apenas no nível de UF, sem detalhamento municipal. O mapa
@@ -2497,7 +2957,7 @@ natureza da violência, os gráficos de Notificações por UF, Ranking de
 Municípios, Tipos de Violência e Tipos de Violência por Ano já descritos:
 
 \painelDash{figures/Dashboard/Paineis/dash_piramide_etaria.png}
-{Faixa Etária: gráfico de barras horizontais organizado pelas faixas 00--04, 05--09, 10--13 e 14--17 anos, com séries ``Masculino'' e ``Feminino'', evidenciando as faixas etárias mais vulneráveis.}
+{Faixa Etária: gráfico de barras horizontais organizado pelas faixas 00--04, 05--09, 10--13 e 14--17 anos, com séries ``Masculino'' e ``Feminino'', evidenciando a distribuição das notificações por faixa etária e sexo.}
 {dash_piramide_etaria}
 
 \painelDash{figures/Dashboard/Paineis/dash_perfil_vitimas.png}
@@ -2507,14 +2967,14 @@ Municípios, Tipos de Violência e Tipos de Violência por Ano já descritos:
 \subsection{Bases de dados}
 
 A plataforma utiliza três fontes de dados, organizadas como abas do módulo de
-distribuição geográfica: ``Brasil'' (visão consolidada nacional), ``SINAN'' e
-``SIPIA-CT''.
+distribuição geográfica: ``Brasil'' (visão consolidada nacional, com dados
+agregados do SINAN/VIOLBR), ``SINAN'' (área de importação de arquivos DBC, de
+acesso restrito) e ``SIPIA-CT'' (dados abertos, agregados por UF).
 
-Quanto ao acesso: os dados do SINAN são restritos, mediante autenticação por
-usuário e senha; os dados do SIPIA-CT são públicos, mas disponíveis
-exclusivamente em nível de UF, sem detalhamento municipal. O nível de
-agregação e as regras de acesso da visão consolidada ``Brasil'' não são
-detalhados além do que consta no mapa e nos filtros já descritos.
+Quanto ao acesso: a área de importação de arquivos DBC do SINAN é restrita,
+mediante autenticação por usuário e senha; os dados do SINAN que alimentam os
+mapas e o painel analítico são públicos; os dados do SIPIA-CT são públicos,
+mas disponíveis exclusivamente em nível de UF, sem detalhamento municipal.
 
 \subsection{Modo de utilização}
 
@@ -2526,21 +2986,583 @@ direcionamento ao Dashboard Aurora; (3)~consulta aos indicadores-síntese;
 detalhadas; (6)~acesso à distribuição geográfica por meio do item
 correspondente no painel; (7)~seleção da aba referente à fonte de dados
 desejada e, quando disponível, consulta ao mapa coroplético; (8)~no caso da
-aba ``SINAN'', autenticação por usuário e senha; e (9)~retorno ao painel
-principal a qualquer momento, por meio da opção ``Voltar ao dashboard''.
+aba ``SINAN'', acesso à área de importação de arquivos DBC, mediante
+autenticação por usuário e senha; e (9)~retorno ao painel principal a qualquer
+momento, por meio da opção ``Voltar ao dashboard''.
 
-% CORREÇÃO: Terceiro argumento (rótulo) adicionado ao comando \telaAurora,
-%           que antes possuía apenas dois argumentos e causaria erro de
-%           compilação.
 \telaAurora{figures/Fluxograma/navegacao.png}
 {Fluxo de utilização da Plataforma Aurora: diagrama das etapas de navegação desde o acesso à página inicial até o retorno ao painel principal.}
 {modo_utilizacao}
 
 \subsection{Acesso à plataforma}
 
-Domínio ou endereço eletrônico completo de acesso público à Plataforma Aurora.
+\href{https://assistente.projetoauroramjsp.com.br/}{Plataforma Aurora}
 
-\href{https://dashboard.projetoauroramjsp.com.br/}{Plataforma Aurora}
+
+% % ============================================================
+% \clearpage
+% \section{Referências}
+% \label{sec:referencias}
+% % ============================================================
+
+% As referências a seguir correspondem às fontes de dados, aos instrumentos
+% normativos e aos endereços eletrônicos citados ao longo deste relatório.
+
+% \begin{itemize}
+%   \item DATASUS --- Departamento de Informática do Sistema Único de Saúde.
+%   Portal de Transferência de Arquivos. Disponível em:
+%   \url{https://datasus.saude.gov.br/transferencia-de-arquivos/}.
+
+%   \item Portal Brasileiro de Dados Abertos. Sistema de Informação para a
+%   Infância e Adolescência --- Módulo Conselho Tutelar (SIPIA-CT). Disponível
+%   em:
+%   \url{https://dados.gov.br/dados/conjuntos-dados/sistema-de-informacao-para-a-infancia-e-adolescencia---modulo-conselho-tutelar---sipiact}.
+
+%   \item Portal do Projeto Aurora --- repositório de documentação técnica e
+%   artefatos do projeto. Disponível em:
+%   \url{http://www.projetoauroramjsp.com.br} (acesso restrito, mediante
+%   \textit{token}).
+
+%   \item BRASIL. Lei n.\,8.069, de 13 de julho de 1990 --- Estatuto da Criança
+%   e do Adolescente (ECA).
+
+%   % CORREÇÃO: Código Civil complementado com número de lei e ano.
+%   \item BRASIL. Lei n.\,10.406, de 10 de janeiro de 2002 --- Código Civil.
+
+%   % CORREÇÃO: Código Penal complementado com número do Decreto-Lei e ano.
+%   \item BRASIL. Decreto-Lei n.\,2.848, de 7 de dezembro de 1940 --- Código
+%   Penal.
+
+%   \item BRASIL. Lei n.\,13.344, de 6 de outubro de 2016 --- dispõe sobre
+%   prevenção e repressão ao tráfico interno e internacional de pessoas.
+
+%   \item Nota Técnica nº~16/2026/CPETP/CGETP/DEMIG/SENAJUS/MJ, Processo
+%   Administrativo nº~08026.000195/2025-78.
+
+%   % [VALIDAR COM OS AUTORES] — Complementar com destinatário, remetente,
+%   % data completa e assunto do ofício.
+%   \item Ofício nº~9/2026.
+% \end{itemize}
+
+
+
+% % ============================================================
+% \clearpage
+% \section{Plataforma Aurora (Dashboard)}
+% \label{ap:aurora}
+% % ============================================================
+
+% \subsection{Visão geral}
+
+% A Plataforma Aurora é apresentada, em sua página inicial, como uma plataforma
+% integrada de apoio à análise de registros para orientação de respostas e ações
+% de proteção a crianças e adolescentes no Brasil, com ênfase na exploração
+% sexual e no tráfico de crianças e adolescentes. Foi desenvolvida em parceria
+% entre o Ministério da Justiça e Segurança Pública (MJSP), a Universidade
+% Federal de Sergipe (UFS) e a Universidade Federal da Bahia (UFBA), com a
+% finalidade de integrar e analisar dados públicos sobre violência contra
+% crianças e adolescentes no país.
+
+% Os principais recursos identificados são: (i)~um painel analítico com
+% indicadores agregados e gráficos sobre notificações de violência;
+% (ii)~um módulo de distribuição geográfica por Unidade da Federação (UF),
+% organizado por fonte de dados; (iii)~um mecanismo de filtros para refinamento
+% das análises por localização, período, características da vítima e tipo de
+% violência; e (iv)~uma área de importação de arquivos DBC do SINAN, de acesso
+% restrito, distinta das funcionalidades de consulta pública aos dados agregados
+% na aba Brasil e no painel analítico. O rodapé do painel identifica-o como
+% ``painel educativo inspirado no Design System gov.br'', com ``dados
+% ilustrativos'', e traz referência ao canal de denúncia Disque~100 (anônimo,
+% gratuito, 24~horas) --- informação relevante para a correta interpretação dos
+% números exibidos nas Figuras~\ref{fig:dash_casos_estado}--\ref{fig:dash_concentracao_local}.
+
+% \subsection{Estrutura e navegação}
+
+% A navegação é sustentada por um menu superior fixo, presente em todas as
+% telas, com os itens ``Início'' e ``Aurora''. A estrutura identificada,
+% organizada prioritariamente pelo conteúdo e pelas tarefas do usuário e, em
+% segundo nível, pela fonte de dados, compreende:
+
+% \begin{itemize}
+%   \item Página inicial (rota \texttt{/}) --- apresentação institucional e ponto
+%   de entrada para o painel analítico;
+%   \item Dashboard Aurora (rota \texttt{/dashboards}) --- painel consolidado
+%   com indicadores, filtros e gráficos;
+%   \item Distribuição Geográfica por UF (rota
+%   \texttt{/distribuicao-geografica}), organizada em três abas por fonte de
+%   dados --- ``Brasil'' (\texttt{fonte=brasil}), ``SINAN''
+%   (\texttt{fonte=sinan}, área de importação de arquivos DBC, de acesso
+%   restrito) e ``SIPIA-CT''
+%   (\texttt{fonte=sipia-ct}, sem detalhamento municipal);
+%   \item Tela ``SIPIA-CT'' (rota \texttt{/sipia-ct}), com conteúdo idêntico ao
+%   da aba homônima.
+% \end{itemize}
+
+% Nas telas de conteúdo analítico, a navegação lateral esquerda é ocupada por
+% um painel de filtros; no dashboard, um item de menu lateral direciona o usuário
+% ao módulo de distribuição geográfica.
+
+% \subsection{Página inicial}
+
+% A página inicial exibe, no cabeçalho, os brasões do MJSP, da UFS e da UFBA ao
+% lado da identificação ``PROJETO AURORA'', seguidos de uma barra de navegação
+% horizontal com os itens ``Início'' e ``Aurora''. O corpo da página apresenta um
+% banner com fotografia de crianças em um campo, sobreposto ao título ``AURORA''
+% e ao texto descritivo da plataforma, além de um botão ``Entrar'' que conduz à
+% área analítica. Na sequência, a seção ``Sobre o Aurora'' reitera, em um
+% parágrafo institucional, a parceria entre MJSP, UFS e UFBA e a finalidade da
+% plataforma.
+
+% \subsection{Painel analítico (Dashboard Aurora)}
+
+% Ao acionar ``Entrar'', o usuário é direcionado ao Dashboard Aurora (rota
+% \texttt{/dashboards}), intitulado ``Painel sobre Violência contra Crianças e
+% Adolescentes''. O painel é composto por quatro blocos funcionais: indicadores-síntese, filtros, acesso à distribuição geográfica e um conjunto de gráficos
+% analíticos.
+
+% No topo, quatro cartões de indicadores (KPIs) apresentam: ``Municípios''
+% (5.627), ``Notificações'' (2.987.939), ``Violência sexual'' (342.714) e
+% ``Exploração sexual'' (7.998). Na coluna lateral esquerda, o painel ``Filtros''
+% permite refinar a análise por ``Localização'' (UF e, condicionalmente,
+% Município), ``Período'' (ano inicial e final), ``Vítima'' (sexo e faixa etária)
+% e ``Tipo de violência'' (violência sexual, tráfico, exploração). Logo acima dos
+% filtros, o item ``Distribuição Geográfica por UF ---
+% Brasil/SIPIA-CT/SINAN'' conduz ao módulo geográfico, tratado na
+% Seção~\ref{ap:aurora-geo}.
+
+% A área principal reúne os seguintes gráficos, todos referentes ao período
+% 2021--2025, compartilhando o mesmo painel de filtros lateral e, na maior parte
+% dos casos, um controle expansível de ``Tabela detalhada'':
+
+% \painelDash{figures/Dashboard/Paineis/dash_casos_por_estado.png}
+% {Notificações por UF: gráfico de barras verticais com série ``Total'' e séries por tipo de violência (violência sexual, tráfico, exploração sexual), comparando as Unidades da Federação.}
+% {dash_casos_estado}
+
+% \painelDash{figures/Dashboard/Paineis/dash_ranking_municipios.png}
+% {Ranking de Municípios: gráfico de barras verticais, com a mesma legenda de tipos de violência, ordenando municípios por volume de notificações.}
+% {dash_ranking_municipios}
+
+% A evolução temporal das notificações é tratada na
+% Seção~\ref{ap:aurora-temporal}, que reúne os dois gráficos do painel dedicados
+% a essa dimensão.
+
+% \painelDash{figures/Dashboard/Paineis/dash_tipos_violencia_sexual.png}
+% {Tipos de Violência: gráfico de barras verticais (série ``Casos'') por natureza da violência --- estupro, assédio sexual, exploração sexual, pornografia infantil e outras categorias.}
+% {dash_tipos_violencia_sexual}
+
+% \painelDash{figures/Dashboard/Paineis/dash_encaminhamentos_rede.png}
+% {Encaminhamentos por Rede de Proteção: resposta institucional acionada após a notificação, representada por gráfico de barras (série ``Encaminhamentos'') por órgão ou serviço da rede.}
+% {dash_encaminhamentos_rede}
+
+% \painelDash{figures/Dashboard/Paineis/dash_encaminhamentos_por_tipo.png}
+% {Encaminhamentos por Tipo de Violência: cobertura institucional cruzada com o tipo de violência, representada por gráfico de barras empilhadas.}
+% {dash_encaminhamentos_por_tipo}
+
+% \subsection{Distribuição temporal}
+% \label{ap:aurora-temporal}
+
+% A análise temporal das notificações, referente ao período 2021--2025, é
+% representada por dois gráficos do Dashboard Aurora:
+
+% \painelDash{figures/Dashboard/Paineis/dash_evolucao_mensal.png}
+% {Distribuição Mensal: gráfico de linhas com séries ``Violência sexual'', ``Tráfico'' e ``Exploração sexual'', evidenciando a evolução e a sazonalidade das notificações mês a mês.}
+% {dash_evolucao_mensal}
+
+% \painelDash{figures/Dashboard/Paineis/dash_violencia_por_ano.png}
+% {Tipos de Violência por Ano: gráfico de barras empilhadas por natureza da violência (física, psicológica, tortura, sexual, tráfico, negligência, trabalho infantil e outras), permitindo comparar a composição anual das notificações entre 2021 e 2025 e o peso relativo da exploração sexual e do tráfico frente aos demais tipos.}
+% {dash_violencia_por_ano}
+
+% \subsection{Distribuição geográfica}
+% \label{ap:aurora-geo}
+
+% O módulo ``Distribuição Geográfica por UF'' (rota
+% \texttt{/distribuicao-geografica}) é organizado em três abas, correspondentes
+% às fontes ``Brasil'', ``SINAN'' e ``SIPIA-CT'', mantendo o mesmo painel de
+% filtros lateral do dashboard.
+
+% Na aba ``Brasil'', o conteúdo principal é um mapa coroplético intitulado
+% ``Distribuição por UF'', no qual a intensidade da cor representa a faixa de
+% notificações; ao passar o cursor sobre uma UF, exibe-se o total
+% correspondente, sendo 2.987.939 o total nacional registrado no recorte do
+% painel. A legenda define nove faixas, de ``sem dados/0'' a ``265.543 ou mais''.
+% Abaixo do mapa, um controle expansível dá acesso à ``Tabela detalhada''.
+
+% Na aba ``SINAN'', em lugar do mapa, exibe-se a área de importação de arquivos
+% DBC, de acesso restrito (``A área de dados do SINAN é restrita. Entre com seu
+% usuário e senha para continuar. Os painéis e mapas continuam abertos ao
+% público.''), com os campos ``Usuário'' e ``Senha'' e o botão ``Entrar''. Essa
+% área destina-se à atualização da base de dados do projeto, e não à consulta
+% pública aos dados agregados, que estão disponíveis na aba Brasil.
+
+% Na aba ``SIPIA-CT'', um aviso informa que os registros dos Conselhos Tutelares
+% estão disponíveis apenas no nível de UF, sem detalhamento municipal. O mapa
+% coroplético correspondente indica um total nacional de 125.495 notificações,
+% com legenda de nove faixas, de ``sem dados/0'' a ``11.154 ou mais''. Também
+% aqui, um controle expansível dá acesso à ``Tabela detalhada''. Todas as telas
+% do módulo oferecem a opção ``Voltar ao dashboard''.
+
+% \painelDash{figures/Dashboard/Paineis/dash_concentracao_municipio.png}
+% {Concentração por Município: focos territoriais de maior granularidade que a UF, evidenciando concentrações finas de notificações por município.}
+% {dash_concentracao_municipio}
+
+% \painelDash{figures/Dashboard/Paineis/dash_local.png}
+% {Concentração por Local: tipologia espacial das ocorrências, complementar à distribuição por local de ocorrência tratada na Seção~\ref{ap:aurora-perfil}.}
+% {dash_concentracao_local}
+
+% \subsection{Perfil e caracterização das notificações}
+% \label{ap:aurora-perfil}
+
+% A caracterização do perfil das notificações e das vítimas, referente ao
+% período 2021--2025, é apresentada pelos seguintes elementos do Dashboard
+% Aurora, aos quais se somam, para fins de caracterização geográfica e da
+% natureza da violência, os gráficos de Notificações por UF, Ranking de
+% Municípios, Tipos de Violência e Tipos de Violência por Ano já descritos:
+
+% \painelDash{figures/Dashboard/Paineis/dash_piramide_etaria.png}
+% {Faixa Etária: gráfico de barras horizontais organizado pelas faixas 00--04, 05--09, 10--13 e 14--17 anos, com séries ``Masculino'' e ``Feminino'', evidenciando a distribuição das notificações por faixa etária e sexo.}
+% {dash_piramide_etaria}
+
+% \painelDash{figures/Dashboard/Paineis/dash_perfil_vitimas.png}
+% {Perfil das Vítimas: gráfico de barras verticais por classificação de raça/cor (parda, branca, preta, ignorada, indígena, amarela, não informada), com controle expansível de tabela detalhada por raça, sexo e escolaridade.}
+% {dash_perfil_vitimas}
+
+% \subsection{Bases de dados}
+
+% A plataforma utiliza três fontes de dados, organizadas como abas do módulo de
+% distribuição geográfica: ``Brasil'' (visão consolidada nacional, com dados
+% agregados do SINAN/VIOLBR), ``SINAN'' (área de importação de arquivos DBC, de
+% acesso restrito) e ``SIPIA-CT'' (dados abertos, agregados por UF).
+
+% Quanto ao acesso: a área de importação de arquivos DBC do SINAN é restrita,
+% mediante autenticação por usuário e senha; os dados do SINAN que alimentam os
+% mapas e o painel analítico são públicos; os dados do SIPIA-CT são públicos,
+% mas disponíveis exclusivamente em nível de UF, sem detalhamento municipal.
+
+% \subsection{Modo de utilização}
+
+% Com base nas telas registradas, o fluxo típico de uso da plataforma é:
+% (1)~acesso à página inicial; (2)~acionamento do botão ``Entrar'', com
+% direcionamento ao Dashboard Aurora; (3)~consulta aos indicadores-síntese;
+% (4)~aplicação de filtros de localização, período, vítima e tipo de violência;
+% (5)~exame dos gráficos analíticos do painel, com expansão opcional das tabelas
+% detalhadas; (6)~acesso à distribuição geográfica por meio do item
+% correspondente no painel; (7)~seleção da aba referente à fonte de dados
+% desejada e, quando disponível, consulta ao mapa coroplético; (8)~no caso da
+% aba ``SINAN'', acesso à área de importação de arquivos DBC, mediante
+% autenticação por usuário e senha; e (9)~retorno ao painel principal a qualquer
+% momento, por meio da opção ``Voltar ao dashboard''.
+
+% \telaAurora{figures/Fluxograma/navegacao.png}
+% {Fluxo de utilização da Plataforma Aurora: diagrama das etapas de navegação desde o acesso à página inicial até o retorno ao painel principal.}
+% {modo_utilizacao}
+
+% \subsection{Acesso à plataforma}
+
+% \href{https://assistente.projetoauroramjsp.com.br/}{Plataforma Aurora}
+
+% % % ============================================================
+% % \appendix
+% % \clearpage
+% % % ============================================================
+% \section{Mapas VIOLBR (SINAN) por Unidade da Federação}
+% \label{ap:sinan_uf}
+% % ============================================================
+
+% Este apêndice reúne as visualizações territoriais geradas pelo mapa
+% coroplético VIOLBR (SINAN) para cada Unidade da Federação, obtidas por meio
+% do detalhamento (\emph{drill-down}) a partir do mapa nacional apresentado na
+% Figura~\ref{fig:mapa_violbr_brasil}. Cada figura apresenta a distribuição
+% municipal das notificações no estado selecionado, acompanhada do painel lateral
+% com o total de notificações da unidade federativa, sua participação no total
+% nacional e a desagregação por violência sexual, tráfico e exploração sexual. O
+% estado da Bahia é apresentado, a título de exemplo do recurso de detalhamento,
+% na Figura~\ref{fig:mapa_violbr_municipios}.
+
+% \mapaUF{figures/Mapas/SINAN/UF/violbr_uf_ac.png}{Acre (AC)}{Mapa VIOLBR (SINAN)}{sinanuf_ac}
+% \mapaUF{figures/Mapas/SINAN/UF/violbr_uf_al.png}{Alagoas (AL)}{Mapa VIOLBR (SINAN)}{sinanuf_al}
+% \mapaUF{figures/Mapas/SINAN/UF/violbr_uf_ap.png}{Amapá (AP)}{Mapa VIOLBR (SINAN)}{sinanuf_ap}
+% \mapaUF{figures/Mapas/SINAN/UF/violbr_uf_am.png}{Amazonas (AM)}{Mapa VIOLBR (SINAN)}{sinanuf_am}
+% % (sem captura disponível para Bahia (BA) — ver Figura~\ref{fig:mapa_violbr_municipios})
+% \mapaUF{figures/Mapas/SINAN/UF/violbr_uf_ce.png}{Ceará (CE)}{Mapa VIOLBR (SINAN)}{sinanuf_ce}
+% \mapaUF{figures/Mapas/SINAN/UF/violbr_uf_df.png}{Distrito Federal (DF)}{Mapa VIOLBR (SINAN)}{sinanuf_df}
+% \mapaUF{figures/Mapas/SINAN/UF/violbr_uf_es.png}{Espírito Santo (ES)}{Mapa VIOLBR (SINAN)}{sinanuf_es}
+% \mapaUF{figures/Mapas/SINAN/UF/violbr_uf_go.png}{Goiás (GO)}{Mapa VIOLBR (SINAN)}{sinanuf_go}
+% \mapaUF{figures/Mapas/SINAN/UF/violbr_uf_ma.png}{Maranhão (MA)}{Mapa VIOLBR (SINAN)}{sinanuf_ma}
+% \mapaUF{figures/Mapas/SINAN/UF/violbr_uf_mt.png}{Mato Grosso (MT)}{Mapa VIOLBR (SINAN)}{sinanuf_mt}
+% \mapaUF{figures/Mapas/SINAN/UF/violbr_uf_ms.png}{Mato Grosso do Sul (MS)}{Mapa VIOLBR (SINAN)}{sinanuf_ms}
+% \mapaUF{figures/Mapas/SINAN/UF/violbr_uf_mg.png}{Minas Gerais (MG)}{Mapa VIOLBR (SINAN)}{sinanuf_mg}
+% \mapaUF{figures/Mapas/SINAN/UF/violbr_uf_pa.png}{Pará (PA)}{Mapa VIOLBR (SINAN)}{sinanuf_pa}
+% \mapaUF{figures/Mapas/SINAN/UF/violbr_uf_pb.png}{Paraíba (PB)}{Mapa VIOLBR (SINAN)}{sinanuf_pb}
+% \mapaUF{figures/Mapas/SINAN/UF/violbr_uf_pr.png}{Paraná (PR)}{Mapa VIOLBR (SINAN)}{sinanuf_pr}
+% \mapaUF{figures/Mapas/SINAN/UF/violbr_uf_pe.png}{Pernambuco (PE)}{Mapa VIOLBR (SINAN)}{sinanuf_pe}
+% \mapaUF{figures/Mapas/SINAN/UF/violbr_uf_pi.png}{Piauí (PI)}{Mapa VIOLBR (SINAN)}{sinanuf_pi}
+% \mapaUF{figures/Mapas/SINAN/UF/violbr_uf_rj.png}{Rio de Janeiro (RJ)}{Mapa VIOLBR (SINAN)}{sinanuf_rj}
+% \mapaUF{figures/Mapas/SINAN/UF/violbr_uf_rn.png}{Rio Grande do Norte (RN)}{Mapa VIOLBR (SINAN)}{sinanuf_rn}
+% \mapaUF{figures/Mapas/SINAN/UF/violbr_uf_rs.png}{Rio Grande do Sul (RS)}{Mapa VIOLBR (SINAN)}{sinanuf_rs}
+% \mapaUF{figures/Mapas/SINAN/UF/violbr_uf_ro.png}{Rondônia (RO)}{Mapa VIOLBR (SINAN)}{sinanuf_ro}
+% \mapaUF{figures/Mapas/SINAN/UF/violbr_uf_rr.png}{Roraima (RR)}{Mapa VIOLBR (SINAN)}{sinanuf_rr}
+% \mapaUF{figures/Mapas/SINAN/UF/violbr_uf_sc.png}{Santa Catarina (SC)}{Mapa VIOLBR (SINAN)}{sinanuf_sc}
+% \mapaUF{figures/Mapas/SINAN/UF/violbr_uf_sp.png}{São Paulo (SP)}{Mapa VIOLBR (SINAN)}{sinanuf_sp}
+% \mapaUF{figures/Mapas/SINAN/UF/violbr_uf_se.png}{Sergipe (SE)}{Mapa VIOLBR (SINAN)}{sinanuf_se}
+% \mapaUF{figures/Mapas/SINAN/UF/violbr_uf_to.png}{Tocantins (TO)}{Mapa VIOLBR (SINAN)}{sinanuf_to}
+
+% % ============================================================
+% \clearpage
+% \section{Mapas SIPIA-CT por Unidade da Federação}
+% \label{ap:sipiact_uf}
+% % ============================================================
+
+% Este apêndice reúne as visualizações territoriais geradas pelo mapa
+% coroplético do SIPIA-CT para cada Unidade da Federação, a partir do mapa
+% nacional apresentado na Figura~\ref{fig:mapa_sipiact_brasil}. Considerando que
+% os dados abertos do SIPIA-CT encontram-se estruturados em nível de Unidade da
+% Federação, cada figura apresenta o total de registros do estado selecionado e
+% sua participação no total nacional, segundo o indicador escolhido no painel
+% de filtros.
+
+% \mapaUF{figures/Mapas/SIPIACT/UF/sipiact_uf_ac.png}{Acre (AC)}{Mapa SIPIA-CT (Conselho Tutelar)}{sipiauf_ac}
+% \mapaUF{figures/Mapas/SIPIACT/UF/sipiact_uf_al.png}{Alagoas (AL)}{Mapa SIPIA-CT (Conselho Tutelar)}{sipiauf_al}
+% \mapaUF{figures/Mapas/SIPIACT/UF/sipiact_uf_ap.png}{Amapá (AP)}{Mapa SIPIA-CT (Conselho Tutelar)}{sipiauf_ap}
+% \mapaUF{figures/Mapas/SIPIACT/UF/sipiact_uf_am.png}{Amazonas (AM)}{Mapa SIPIA-CT (Conselho Tutelar)}{sipiauf_am}
+% \mapaUF{figures/Mapas/SIPIACT/UF/sipiact_uf_ba.png}{Bahia (BA)}{Mapa SIPIA-CT (Conselho Tutelar)}{sipiauf_ba}
+% \mapaUF{figures/Mapas/SIPIACT/UF/sipiact_uf_ce.png}{Ceará (CE)}{Mapa SIPIA-CT (Conselho Tutelar)}{sipiauf_ce}
+% \mapaUF{figures/Mapas/SIPIACT/UF/sipiact_uf_df.png}{Distrito Federal (DF)}{Mapa SIPIA-CT (Conselho Tutelar)}{sipiauf_df}
+% \mapaUF{figures/Mapas/SIPIACT/UF/sipiact_uf_es.png}{Espírito Santo (ES)}{Mapa SIPIA-CT (Conselho Tutelar)}{sipiauf_es}
+% \mapaUF{figures/Mapas/SIPIACT/UF/sipiact_uf_go.png}{Goiás (GO)}{Mapa SIPIA-CT (Conselho Tutelar)}{sipiauf_go}
+% \mapaUF{figures/Mapas/SIPIACT/UF/sipiact_uf_ma.png}{Maranhão (MA)}{Mapa SIPIA-CT (Conselho Tutelar)}{sipiauf_ma}
+% \mapaUF{figures/Mapas/SIPIACT/UF/sipiact_uf_mt.png}{Mato Grosso (MT)}{Mapa SIPIA-CT (Conselho Tutelar)}{sipiauf_mt}
+% \mapaUF{figures/Mapas/SIPIACT/UF/sipiact_uf_ms.png}{Mato Grosso do Sul (MS)}{Mapa SIPIA-CT (Conselho Tutelar)}{sipiauf_ms}
+% \mapaUF{figures/Mapas/SIPIACT/UF/sipiact_uf_mg.png}{Minas Gerais (MG)}{Mapa SIPIA-CT (Conselho Tutelar)}{sipiauf_mg}
+% \mapaUF{figures/Mapas/SIPIACT/UF/sipiact_uf_pa.png}{Pará (PA)}{Mapa SIPIA-CT (Conselho Tutelar)}{sipiauf_pa}
+% \mapaUF{figures/Mapas/SIPIACT/UF/sipiact_uf_pb.png}{Paraíba (PB)}{Mapa SIPIA-CT (Conselho Tutelar)}{sipiauf_pb}
+% \mapaUF{figures/Mapas/SIPIACT/UF/sipiact_uf_pr.png}{Paraná (PR)}{Mapa SIPIA-CT (Conselho Tutelar)}{sipiauf_pr}
+% \mapaUF{figures/Mapas/SIPIACT/UF/sipiact_uf_pe.png}{Pernambuco (PE)}{Mapa SIPIA-CT (Conselho Tutelar)}{sipiauf_pe}
+% \mapaUF{figures/Mapas/SIPIACT/UF/sipiact_uf_pi.png}{Piauí (PI)}{Mapa SIPIA-CT (Conselho Tutelar)}{sipiauf_pi}
+% \mapaUF{figures/Mapas/SIPIACT/UF/sipiact_uf_rj.png}{Rio de Janeiro (RJ)}{Mapa SIPIA-CT (Conselho Tutelar)}{sipiauf_rj}
+% \mapaUF{figures/Mapas/SIPIACT/UF/sipiact_uf_rn.png}{Rio Grande do Norte (RN)}{Mapa SIPIA-CT (Conselho Tutelar)}{sipiauf_rn}
+% \mapaUF{figures/Mapas/SIPIACT/UF/sipiact_uf_rs.png}{Rio Grande do Sul (RS)}{Mapa SIPIA-CT (Conselho Tutelar)}{sipiauf_rs}
+% \mapaUF{figures/Mapas/SIPIACT/UF/sipiact_uf_ro.png}{Rondônia (RO)}{Mapa SIPIA-CT (Conselho Tutelar)}{sipiauf_ro}
+% \mapaUF{figures/Mapas/SIPIACT/UF/sipiact_uf_rr.png}{Roraima (RR)}{Mapa SIPIA-CT (Conselho Tutelar)}{sipiauf_rr}
+% \mapaUF{figures/Mapas/SIPIACT/UF/sipiact_uf_sc.png}{Santa Catarina (SC)}{Mapa SIPIA-CT (Conselho Tutelar)}{sipiauf_sc}
+% \mapaUF{figures/Mapas/SIPIACT/UF/sipiact_uf_sp.png}{São Paulo (SP)}{Mapa SIPIA-CT (Conselho Tutelar)}{sipiauf_sp}
+% \mapaUF{figures/Mapas/SIPIACT/UF/sipiact_uf_se.png}{Sergipe (SE)}{Mapa SIPIA-CT (Conselho Tutelar)}{sipiauf_se}
+% \mapaUF{figures/Mapas/SIPIACT/UF/sipiact_uf_to.png}{Tocantins (TO)}{Mapa SIPIA-CT (Conselho Tutelar)}{sipiauf_to}
+
+% \clearpage
+% \section{Plataforma Aurora (Dashboard)}
+% \label{ap:aurora}
+% % ============================================================
+% % CORREÇÃO: Hierarquia de seções corrigida: \subsubsection{} substituído por
+% %           \subsection{} em todo o Apêndice C, gerando numeração correta
+% %           (C.1, C.2, ... em vez de C.0.1, C.0.2, ...).
+
+% \subsection{Visão geral}
+
+% A Plataforma Aurora é apresentada, em sua página inicial, como uma plataforma
+% integrada de apoio à análise de registros para orientação de respostas e ações
+% de proteção a crianças e adolescentes no Brasil, com ênfase na exploração
+% sexual e no tráfico de menores. Foi desenvolvida em parceria entre o
+% Ministério da Justiça e Segurança Pública (MJSP), a Universidade Federal de
+% Sergipe (UFS) e a Universidade Federal da Bahia (UFBA), com a finalidade de
+% integrar e analisar dados públicos sobre violência contra crianças e
+% adolescentes no país.
+
+% Os principais recursos identificados são: (i)~um painel analítico com
+% indicadores agregados e gráficos sobre notificações de violência;
+% (ii)~um módulo de distribuição geográfica por Unidade da Federação (UF),
+% organizado por fonte de dados; (iii)~um mecanismo de filtros para refinamento
+% das análises por localização, período, características da vítima e tipo de
+% violência; e (iv)~uma área de acesso restrito vinculada ao SINAN. O rodapé do
+% painel identifica-o como ``painel educativo inspirado no Design System gov.br'',
+% com ``dados ilustrativos'', e traz referência ao canal de denúncia Disque~100
+% (anônimo, gratuito, 24~horas) --- informação relevante para a correta
+% interpretação dos números exibidos nas
+% Figuras~\ref{fig:dash_casos_estado}--\ref{fig:dash_concentracao_local}.
+
+% \subsection{Estrutura e navegação}
+
+% A navegação é sustentada por um menu superior fixo, presente em todas as
+% telas, com os itens ``Início'' e ``Aurora''. A estrutura identificada,
+% organizada prioritariamente pelo conteúdo e pelas tarefas do usuário e, em
+% segundo nível, pela fonte de dados, compreende:
+
+% \begin{itemize}
+%   \item Página inicial (rota \texttt{/}) --- apresentação institucional e ponto
+%   de entrada para o painel analítico;
+%   \item Dashboard Aurora (rota \texttt{/dashboards}) --- painel consolidado
+%   com indicadores, filtros e gráficos;
+%   \item Distribuição Geográfica por UF (rota
+%   \texttt{/distribuicao-geografica}), organizada em três abas por fonte de
+%   dados --- ``Brasil'' (\texttt{fonte=brasil}), ``SINAN''
+%   (\texttt{fonte=sinan}, acesso restrito) e ``SIPIA-CT''
+%   (\texttt{fonte=sipia-ct}, sem detalhamento municipal);
+%   \item Tela ``SIPIA-CT'' (rota \texttt{/sipia-ct}), com conteúdo idêntico ao
+%   da aba homônima.
+% \end{itemize}
+
+% Nas telas de conteúdo analítico, a navegação lateral esquerda é ocupada por
+% um painel de filtros; no dashboard, um item de menu lateral direciona o usuário
+% ao módulo de distribuição geográfica.
+
+% \subsection{Página inicial}
+
+% A página inicial exibe, no cabeçalho, os brasões do MJSP, da UFS e da UFBA ao
+% lado da identificação ``PROJETO AURORA'', seguidos de uma barra de navegação
+% horizontal com os itens ``Início'' e ``Aurora''. O corpo da página apresenta um
+% banner com fotografia de crianças em um campo, sobreposto ao título ``AURORA''
+% e ao texto descritivo da plataforma, além de um botão ``Entrar'' que conduz à
+% área analítica. Na sequência, a seção ``Sobre o Aurora'' reitera, em um
+% parágrafo institucional, a parceria entre MJSP, UFS e UFBA e a finalidade da
+% plataforma.
+
+% \subsection{Painel analítico (Dashboard Aurora)}
+
+% Ao acionar ``Entrar'', o usuário é direcionado ao Dashboard Aurora (rota
+% \texttt{/dashboards}), intitulado ``Painel sobre Violência contra Crianças e
+% Adolescentes''. O painel é composto por quatro blocos funcionais: indicadores-síntese, filtros, acesso à distribuição geográfica e um conjunto de gráficos
+% analíticos.
+
+% No topo, quatro cartões de indicadores (KPIs) apresentam: ``Municípios''
+% (5.627), ``Notificações'' (2.987.939), ``Violência sexual'' (342.714) e
+% ``Exploração sexual'' (7.998). Na coluna lateral esquerda, o painel ``Filtros''
+% permite refinar a análise por ``Localização'' (UF e, condicionalmente,
+% Município), ``Período'' (ano inicial e final), ``Vítima'' (sexo e faixa etária)
+% e ``Tipo de violência'' (violência sexual, tráfico, exploração). Logo acima dos
+% filtros, o item ``Distribuição Geográfica por UF ---
+% Brasil/SIPIA-CT/SINAN'' conduz ao módulo geográfico, tratado na
+% Seção~\ref{ap:aurora-geo}.
+
+% A área principal reúne os seguintes gráficos, todos referentes ao período
+% 2021--2025, compartilhando o mesmo painel de filtros lateral e, na maior parte
+% dos casos, um controle expansível de ``Tabela detalhada'':
+
+% \painelDash{figures/Dashboard/Paineis/dash_casos_por_estado.png}
+% {Notificações por UF: gráfico de barras verticais com série ``Total'' e séries por tipo de violência (violência sexual, tráfico, exploração sexual), comparando as Unidades da Federação.}
+% {dash_casos_estado}
+
+% \painelDash{figures/Dashboard/Paineis/dash_ranking_municipios.png}
+% {Ranking de Municípios: gráfico de barras verticais, com a mesma legenda de tipos de violência, ordenando municípios por volume de notificações.}
+% {dash_ranking_municipios}
+
+% A evolução temporal das notificações é tratada na
+% Seção~\ref{ap:aurora-temporal}, que reúne os dois gráficos do painel dedicados
+% a essa dimensão.
+
+% \painelDash{figures/Dashboard/Paineis/dash_tipos_violencia_sexual.png}
+% {Tipos de Violência: gráfico de barras verticais (série ``Casos'') por natureza da violência --- estupro, assédio sexual, exploração sexual, pornografia infantil e outras categorias.}
+% {dash_tipos_violencia_sexual}
+
+% \painelDash{figures/Dashboard/Paineis/dash_encaminhamentos_rede.png}
+% {Encaminhamentos por Rede de Proteção: resposta institucional acionada após a notificação, representada por gráfico de barras (série ``Encaminhamentos'') por órgão ou serviço da rede.}
+% {dash_encaminhamentos_rede}
+
+% \painelDash{figures/Dashboard/Paineis/dash_encaminhamentos_por_tipo.png}
+% {Encaminhamentos por Tipo de Violência: cobertura institucional cruzada com o tipo de violência, representada por gráfico de barras empilhadas.}
+% {dash_encaminhamentos_por_tipo}
+
+% \subsection{Distribuição temporal}
+% \label{ap:aurora-temporal}
+
+% A análise temporal das notificações, referente ao período 2021--2025, é
+% representada por dois gráficos do Dashboard Aurora:
+
+% \painelDash{figures/Dashboard/Paineis/dash_evolucao_mensal.png}
+% {Distribuição Mensal: gráfico de linhas com séries ``Violência sexual'', ``Tráfico'' e ``Exploração sexual'', evidenciando a evolução, a sazonalidade e a possível defasagem entre ocorrência e notificação mês a mês.}
+% {dash_evolucao_mensal}
+
+% \painelDash{figures/Dashboard/Paineis/dash_violencia_por_ano.png}
+% {Tipos de Violência por Ano: gráfico de barras empilhadas por natureza da violência (física, psicológica, tortura, sexual, tráfico, negligência, trabalho infantil e outras), permitindo comparar a composição anual das notificações entre 2021 e 2025 e o peso relativo da exploração sexual e do tráfico frente aos demais tipos.}
+% {dash_violencia_por_ano}
+
+% \subsection{Distribuição geográfica}
+% \label{ap:aurora-geo}
+
+% O módulo ``Distribuição Geográfica por UF'' (rota
+% \texttt{/distribuicao-geografica}) é organizado em três abas, correspondentes
+% às fontes ``Brasil'', ``SINAN'' e ``SIPIA-CT'', mantendo o mesmo painel de
+% filtros lateral do dashboard.
+
+% Na aba ``Brasil'', o conteúdo principal é um mapa coroplético intitulado
+% ``Distribuição por UF'', no qual a intensidade da cor representa a faixa de
+% notificações; ao passar o cursor sobre uma UF, exibe-se o total
+% correspondente, sendo 2.987.939 o total nacional registrado. A legenda define
+% nove faixas, de ``sem dados/0'' a ``265.543 ou mais''. Abaixo do mapa, um
+% controle expansível dá acesso à ``Tabela detalhada''.
+
+% Na aba ``SINAN'', em lugar do mapa, exibe-se um formulário de acesso restrito
+% (``A área de dados do SINAN é restrita. Entre com seu usuário e senha para
+% continuar. Os painéis e mapas continuam abertos ao público.''), com os campos
+% ``Usuário'' e ``Senha'' e o botão ``Entrar''.
+
+% Na aba ``SIPIA-CT'', um aviso informa que os registros dos Conselhos Tutelares
+% estão disponíveis apenas no nível de UF, sem detalhamento municipal. O mapa
+% coroplético correspondente indica um total nacional de 125.495 notificações,
+% com legenda de nove faixas, de ``sem dados/0'' a ``11.154 ou mais''. Também
+% aqui, um controle expansível dá acesso à ``Tabela detalhada''. Todas as telas
+% do módulo oferecem a opção ``Voltar ao dashboard''.
+
+% \painelDash{figures/Dashboard/Paineis/dash_concentracao_municipio.png}
+% {Concentração por Município: focos territoriais de maior granularidade que a UF, evidenciando concentrações finas de notificações por município.}
+% {dash_concentracao_municipio}
+
+% \painelDash{figures/Dashboard/Paineis/dash_local.png}
+% {Concentração por Local: tipologia espacial das ocorrências, complementar à distribuição por local de ocorrência tratada na Seção~\ref{ap:aurora-perfil}.}
+% {dash_concentracao_local}
+
+% \subsection{Perfil e caracterização das notificações}
+% \label{ap:aurora-perfil}
+
+% A caracterização do perfil das notificações e das vítimas, referente ao
+% período 2021--2025, é apresentada pelos seguintes elementos do Dashboard
+% Aurora, aos quais se somam, para fins de caracterização geográfica e da
+% natureza da violência, os gráficos de Notificações por UF, Ranking de
+% Municípios, Tipos de Violência e Tipos de Violência por Ano já descritos:
+
+% \painelDash{figures/Dashboard/Paineis/dash_piramide_etaria.png}
+% {Faixa Etária: gráfico de barras horizontais organizado pelas faixas 00--04, 05--09, 10--13 e 14--17 anos, com séries ``Masculino'' e ``Feminino'', evidenciando as faixas etárias mais vulneráveis.}
+% {dash_piramide_etaria}
+
+% \painelDash{figures/Dashboard/Paineis/dash_perfil_vitimas.png}
+% {Perfil das Vítimas: gráfico de barras verticais por classificação de raça/cor (parda, branca, preta, ignorada, indígena, amarela, não informada), com controle expansível de tabela detalhada por raça, sexo e escolaridade.}
+% {dash_perfil_vitimas}
+
+% \subsection{Bases de dados}
+
+% A plataforma utiliza três fontes de dados, organizadas como abas do módulo de
+% distribuição geográfica: ``Brasil'' (visão consolidada nacional), ``SINAN'' e
+% ``SIPIA-CT''.
+
+% Quanto ao acesso: os dados do SINAN são restritos, mediante autenticação por
+% usuário e senha; os dados do SIPIA-CT são públicos, mas disponíveis
+% exclusivamente em nível de UF, sem detalhamento municipal. O nível de
+% agregação e as regras de acesso da visão consolidada ``Brasil'' não são
+% detalhados além do que consta no mapa e nos filtros já descritos.
+
+% \subsection{Modo de utilização}
+
+% Com base nas telas registradas, o fluxo típico de uso da plataforma é:
+% (1)~acesso à página inicial; (2)~acionamento do botão ``Entrar'', com
+% direcionamento ao Dashboard Aurora; (3)~consulta aos indicadores-síntese;
+% (4)~aplicação de filtros de localização, período, vítima e tipo de violência;
+% (5)~exame dos gráficos analíticos do painel, com expansão opcional das tabelas
+% detalhadas; (6)~acesso à distribuição geográfica por meio do item
+% correspondente no painel; (7)~seleção da aba referente à fonte de dados
+% desejada e, quando disponível, consulta ao mapa coroplético; (8)~no caso da
+% aba ``SINAN'', autenticação por usuário e senha; e (9)~retorno ao painel
+% principal a qualquer momento, por meio da opção ``Voltar ao dashboard''.
+
+% % CORREÇÃO: Terceiro argumento (rótulo) adicionado ao comando \telaAurora,
+% %           que antes possuía apenas dois argumentos e causaria erro de
+% %           compilação.
+% \telaAurora{figures/Fluxograma/navegacao.png}
+% {Fluxo de utilização da Plataforma Aurora: diagrama das etapas de navegação desde o acesso à página inicial até o retorno ao painel principal.}
+% {modo_utilizacao}
+
+% \subsection{Acesso à plataforma}
+
+% Domínio ou endereço eletrônico completo de acesso público à Plataforma Aurora.
+
+% \href{https://assistente.projetoauroramjsp.com.br/}{Plataforma Aurora}
 
 
 \newpage
