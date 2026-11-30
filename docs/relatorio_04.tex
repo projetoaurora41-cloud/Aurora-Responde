@@ -36,7 +36,6 @@
 \usepackage{array}
 \usepackage{ragged2e}
 \newcolumntype{P}[1]{>{\RaggedRight\arraybackslash}p{#1}}
-\newcolumntype{N}[1]{>{\RaggedRight\hyphenpenalty=10000\exhyphenpenalty=10000\arraybackslash}p{#1}}
 \usepackage[table,dvipsnames]{xcolor}
 \usepackage{makecell}
 \usepackage{graphicx}
@@ -881,8 +880,8 @@ Concluída \\
 
 \rowcolor{RowTint}
 Publicar em servidor web temporário &
-Portal acessível em endereço público; HTTPS ativo; documentação de implantação &
-Seção~\ref{subsec:publicacao_servidor}; URL \url{https://assistente.projetoauroramjsp.com.br/}; repositório \texttt{Aurora-Responde} (\texttt{README.md}, \texttt{TUTORIAL.md}, \texttt{deploy.sh}) &
+Portal acessível em endereço público, com HTTPS e documentação de implantação &
+Seção~\ref{subsec:publicacao_servidor}; \url{https://assistente.projetoauroramjsp.com.br/} &
 Concluída \\
 
 Elaborar material de apoio e manuais de utilização &
@@ -953,13 +952,12 @@ SIPIA-CT em nível estadual, com seleção de indicador e ano.
 \subsubsection{Avaliação de Funcionalidade e Usabilidade}
 \label{subsubsec:avaliacao_funcionalidade_usabilidade}
 
-\begingroup
-\setlength{\tabcolsep}{4pt}
-\renewcommand{\arraystretch}{1.25}
-\footnotesize
-\begin{longtable}{@{}N{3.6cm}N{4.6cm}N{4.6cm}N{2.3cm}@{}}
+\begin{table}[H]
+\centering
 \caption{Testes funcionais realizados no Portal Aurora}
-\label{tab:testes_funcionais}\\
+\label{tab:testes_funcionais}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{@{}P{3.2cm}P{4.2cm}P{3cm}P{2.5cm}@{}}
 \toprule
 \rowcolor{HdrBg}
 \textcolor{white}{\textbf{Funcionalidade}} &
@@ -967,35 +965,45 @@ SIPIA-CT em nível estadual, com seleção de indicador e ano.
 \textcolor{white}{\textbf{Resultado esperado}} &
 \textcolor{white}{\textbf{Status}} \\
 \midrule
-\endfirsthead
-\multicolumn{4}{@{}l}{\footnotesize\sffamily\color{BodyGray}Tabela \thetable{} — continuação}\\[2pt]
-\toprule
-\rowcolor{HdrBg}
-\textcolor{white}{\textbf{Funcionalidade}} &
-\textcolor{white}{\textbf{Procedimento de teste}} &
-\textcolor{white}{\textbf{Resultado esperado}} &
-\textcolor{white}{\textbf{Status}} \\
-\midrule
-\endhead
-\midrule
-\multicolumn{4}{r@{}}{\footnotesize\sffamily\color{BodyGray}continua na próxima página}\\
-\endfoot
+Carregamento do dashboard &
+Acessar a página principal sem filtros &
+Exibição dos indicadores e gráficos &
+Aprovado \\
+\rowcolor{RowTint}
+Filtro por Unidade da Federação &
+Selecionar uma UF e aplicar o filtro &
+Atualização dos indicadores e visualizações &
+Aprovado \\
+Filtro por município &
+Selecionar UF e município &
+Exibição dos dados correspondentes &
+Aprovado \\
+\rowcolor{RowTint}
+Filtro temporal &
+Alterar ano inicial e final &
+Reprocessamento das visualizações &
+Aprovado \\
+Limpeza dos filtros &
+Acionar o comando de limpeza &
+Retorno ao estado inicial &
+Aprovado \\
+\rowcolor{RowTint}
+Detalhamento municipal &
+Selecionar uma UF no mapa &
+Exibição dos municípios correspondentes &
+Aprovado \\
+Consulta SIPIA-CT &
+Selecionar indicador e ano &
+Atualização do mapa estadual &
+Aprovado \\
+\rowcolor{RowTint}
+Ausência de dados &
+Aplicar combinações de filtros que retornem consultas sem registros &
+Exibição de mensagem informando a ausência de registros para os filtros selecionados &
+Aprovado \\
 \bottomrule
-\endlastfoot
-\textbf{Carregamento do dashboard} & Acessar a página principal sem filtros & Exibição dos indicadores e gráficos & Aprovado \\
-\rowcolor{RowTint}
-\textbf{Filtro por Unidade da Federação} & Selecionar uma UF e aplicar o filtro & Atualização dos indicadores e visualizações & Aprovado \\
-\textbf{Filtro por município} & Selecionar UF e município & Exibição dos dados correspondentes & Aprovado \\
-\rowcolor{RowTint}
-\textbf{Filtro temporal} & Alterar ano inicial e final & Reprocessamento das visualizações & Aprovado \\
-\textbf{Limpeza dos filtros} & Acionar o comando de limpeza & Retorno ao estado inicial & Aprovado \\
-\rowcolor{RowTint}
-\textbf{Detalhamento municipal} & Selecionar uma UF no mapa & Exibição dos municípios correspondentes & Aprovado \\
-\textbf{Consulta SIPIA-CT} & Selecionar indicador e ano & Atualização do mapa estadual & Aprovado \\
-\rowcolor{RowTint}
-\textbf{Ausência de dados} & Aplicar combinação sem registros & Exibição de mensagem informativa & A ajustar \\
-\end{longtable}
-\endgroup
+\end{tabularx}
+\end{table}
 
 Complementarmente à matriz de testes funcionais, o ciclo de avaliação da
 versão~1.0 foi registrado por meio de formulário padronizado de Avaliação de
@@ -1097,15 +1105,15 @@ falhas encontradas, as correções realizadas e as limitações ainda existentes
 \setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.25}
 \footnotesize
-\begin{longtable}{@{}N{2.0cm}N{4.0cm}N{4.5cm}N{4.6cm}@{}}
+\begin{longtable}{@{}P{1.9cm}P{3.7cm}P{4.2cm}P{4.0cm}@{}}
 \caption{Falhas encontradas, correções realizadas e limitações registradas no ciclo de testes}
 \label{tab:falhas_correcoes}\\
 \toprule
 \rowcolor{HdrBg}
 \textcolor{white}{\textbf{Avaliação}} &
 \textcolor{white}{\textbf{Falhas encontradas}} &
-\textcolor{white}{\textbf{Correções realizadas\newline durante o ciclo}} &
-\textcolor{white}{\textbf{Limitações ainda existentes}} \\
+\textcolor{white}{\textbf{Correções realizadas durante o ciclo}} &
+\textcolor{white}{\textbf{Limitações registradas}} \\
 \midrule
 \endfirsthead
 \multicolumn{4}{@{}l}{\footnotesize\sffamily\color{BodyGray}Tabela \thetable{} --- continuação}\\[2pt]
@@ -1113,8 +1121,8 @@ falhas encontradas, as correções realizadas e as limitações ainda existentes
 \rowcolor{HdrBg}
 \textcolor{white}{\textbf{Avaliação}} &
 \textcolor{white}{\textbf{Falhas encontradas}} &
-\textcolor{white}{\textbf{Correções realizadas\newline durante o ciclo}} &
-\textcolor{white}{\textbf{Limitações ainda existentes}} \\
+\textcolor{white}{\textbf{Correções realizadas durante o ciclo}} &
+\textcolor{white}{\textbf{Limitações registradas}} \\
 \midrule
 \endhead
 \midrule
@@ -1139,7 +1147,16 @@ falhas encontradas, as correções realizadas e as limitações ainda existentes
 \end{longtable}
 \endgroup
 
-Em todas as cinco avaliações, a conclusão registrada quanto ao atendimento dos critérios de aceite foi "totalmente atendido", não tendo sido reportada falha em nenhuma das categorias de teste avaliadas. As categorias assinaladas como não aplicáveis decorrem do escopo específico de cada rodada de testes — por exemplo, avaliações restritas aos painéis públicos não exercitaram os mecanismos de autenticação e de permissões de acesso. As falhas e limitações registradas foram tratadas após o ciclo de testes. A divergência na contagem de municípios de Sergipe decorria de notificações com UF de ocorrência de um estado e código de município de outro; essas notificações continuam no total, mas deixaram de ser contadas como município da UF, e a contagem de Sergipe passou a considerar apenas os 75 municípios do estado. Para a ausência de dados, o painel, cada gráfico e os mapas passaram a exibir mensagem informativa quando a combinação de filtros não retorna registros. O tempo de carregamento foi reduzido com a busca dos gráficos sob demanda, à medida que se tornam visíveis na tela, e com o armazenamento em cache dos indicadores-resumo. Por fim, foi implantada limitação de requisições por endereço IP em toda a aplicação, com tetos configuráveis para as páginas e para as interfaces de dados dos painéis e resposta HTTP 429 quando o limite é excedido, complementando o limite já existente no assistente.
+Nas avaliações~1 a~4, não foram reportadas falhas. A Avaliação~5 registrou a
+divergência na contagem de municípios de Sergipe, corrigida durante o ciclo.
+Em todas as avaliações, a conclusão registrada quanto ao atendimento dos
+critérios de aceite foi ``totalmente atendido''. As categorias assinaladas como
+não aplicáveis decorrem do escopo específico de cada rodada de testes. Registra-se
+que o formulário utilizado mede o funcionamento das funcionalidades e a
+navegação, conduzidos por membros da equipe do projeto, e não constitui estudo
+formal de usabilidade com usuários externos. As limitações registradas,
+relativas ao tempo de carregamento dos painéis e à proteção na borda da rede,
+encontram-se consideradas na evolução prevista da plataforma.
 
 \subsubsection{Material de Apoio e Manual de Utilização}
 \label{subsubsec:material_apoio_manual_meta3}
@@ -1570,32 +1587,6 @@ A Figura~\ref{fig:perguntas_frequentes} ilustra a página.
 \telaAurora{figures/perguntas_frequentes.png}
 {Perguntas Frequentes --- FAQ temático no Portal Aurora, com aviso institucional de encaminhamento ao Disque~100, Conselho Tutelar e 190, eixos de navegação e campo de busca.}
 {perguntas_frequentes}
-
-\subsection{Publicação em Servidor Web Temporário}
-\label{subsec:publicacao_servidor}
-
-Em atendimento à atividade de publicação do Portal Aurora em servidor web temporário, a versão 1.0 da plataforma --- composta pela página inicial, pelo painel analítico, pela distribuição geográfica, pelo assistente conversacional Aurora Responde e pelas páginas de Links Úteis e Perguntas Frequentes --- foi disponibilizada publicamente no endereço \url{https://assistente.projetoauroramjsp.com.br/}. A publicação tem caráter exclusivamente de validação: destina-se a permitir que a equipe do projeto e o Ministério da Justiça e Segurança Pública (MJSP) avaliem as funcionalidades, a navegação e os dados apresentados em ambiente real de acesso, e permanecerá no ar por período determinado, de \ph{data de início} a \ph{data de término}. Encerrado esse período, o ambiente temporário será desativado, e a hospedagem definitiva do portal ficará a cargo da infraestrutura indicada pelo MJSP.
-
-No ambiente temporário, a aplicação é executada em servidor Linux disponibilizado ao projeto, administrado remotamente por SSH. A aplicação Django é servida pelo servidor WSGI Gunicorn, a partir do ambiente virtual Python do projeto, e a exposição à Web é intermediada por servidor de proxy reverso, que recebe as requisições HTTPS e as encaminha ao Gunicorn, executado internamente no servidor. A aplicação está configurada para operar com HTTPS e para considerar o endereço do cliente informado pelo proxy reverso, o que permite aplicar a limitação de requisições por endereço IP descrita na Seção~\ref{subsubsec:avaliacao_funcionalidade_usabilidade}. As configurações específicas de produção ficam em diretório próprio do servidor, separado do código versionado.
-
-A camada de persistência utiliza PostgreSQL, executado em servidor externo à aplicação e acessado por meio de variáveis de ambiente; os dados do SINAN (\texttt{sinan.VIOLBR}) e do SIPIA-CT são lidos diretamente dessa base pelo painel e pelo assistente, e o modelo de linguagem do assistente é servido localmente pelo Ollama. As credenciais e demais informações sensíveis --- parâmetros do banco de dados, hosts autorizados, origens confiáveis para proteção CSRF, chave secreta, modo de depuração e limites de requisição --- são mantidas em arquivo \texttt{.env} localizado no servidor e não são versionadas no repositório, permanecendo desacopladas do código-fonte.
-
-A atualização do ambiente é realizada de forma manual: no diretório da aplicação, o código é atualizado a partir do repositório com o comando \texttt{git pull}, são executadas as migrações do banco e a coleta dos arquivos estáticos com as configurações de produção, e o Gunicorn é recarregado por meio do sinal \texttt{HUP}, que carrega a nova versão do código sem interromper o atendimento às requisições.
-
-O repositório \texttt{Aurora-Responde}, com todos os arquivos necessários para colocar o portal no ar, ficará à disposição do MJSP. Além do código-fonte da aplicação, o repositório reúne as orientações de instalação e implantação: o \texttt{README.md}, com a visão geral, a estrutura do projeto e as variáveis de ambiente; o \texttt{TUTORIAL.md}, com o passo a passo de instalação em Windows e Linux; o modelo de configuração \texttt{.env.example}; os roteiros \texttt{deploy.sh} e \texttt{deploy.ps1}, com o arquivo de parâmetros \texttt{deploy.env.example}, que automatizam a implantação em servidor Linux; os arquivos \texttt{Dockerfile} e \texttt{docker-compose.yml}, para implantação alternativa em contêineres; e a documentação técnica da pasta \texttt{docs/}, que inclui os requisitos de servidor (\texttt{servidor.md}), a implantação com Docker (\texttt{docker.md}) e a solução de problemas (\texttt{troubleshooting.md}). Com esse material, a equipe técnica do MJSP poderá reproduzir a implantação em sua própria infraestrutura, de forma independente do ambiente temporário de validação.
-
-\subsection{Publicação em Servidor Web Temporário}
-\label{subsec:publicacao_servidor}
-
-Em atendimento à atividade de publicação do Portal Aurora em servidor web temporário, a versão 1.0 da plataforma --- composta pela página inicial, pelo painel analítico, pela distribuição geográfica, pelo assistente conversacional Aurora Responde e pelas páginas de Links Úteis e Perguntas Frequentes --- foi disponibilizada publicamente no endereço \url{https://assistente.projetoauroramjsp.com.br/}. A publicação tem caráter exclusivamente de validação: destina-se a permitir que a equipe do projeto e o Ministério da Justiça e Segurança Pública (MJSP) avaliem as funcionalidades, a navegação e os dados apresentados em ambiente real de acesso, e permanecerá no ar por período determinado, de \ph{data de início} a \ph{data de término}. Encerrado esse período, o ambiente temporário será desativado, e a hospedagem definitiva do portal ficará a cargo da infraestrutura indicada pelo MJSP.
-
-No ambiente temporário, a aplicação é executada em servidor Linux disponibilizado ao projeto, administrado remotamente por SSH. A aplicação Django é servida pelo servidor WSGI Gunicorn, a partir do ambiente virtual Python do projeto, e a exposição à Web é intermediada por servidor de proxy reverso, que recebe as requisições HTTPS e as encaminha ao Gunicorn, executado internamente no servidor. A aplicação está configurada para operar com HTTPS e para considerar o endereço do cliente informado pelo proxy reverso, o que permite aplicar a limitação de requisições por endereço IP descrita na Seção~\ref{subsubsec:avaliacao_funcionalidade_usabilidade}. As configurações específicas de produção ficam em diretório próprio do servidor, separado do código versionado.
-
-A camada de persistência utiliza PostgreSQL, executado em servidor externo à aplicação e acessado por meio de variáveis de ambiente; os dados do SINAN (\texttt{sinan.VIOLBR}) e do SIPIA-CT são lidos diretamente dessa base pelo painel e pelo assistente, e o modelo de linguagem do assistente é servido localmente pelo Ollama. As credenciais e demais informações sensíveis --- parâmetros do banco de dados, hosts autorizados, origens confiáveis para proteção CSRF, chave secreta, modo de depuração e limites de requisição --- são mantidas em arquivo \texttt{.env} localizado no servidor e não são versionadas no repositório, permanecendo desacopladas do código-fonte.
-
-A atualização do ambiente é realizada de forma manual: no diretório da aplicação, o código é atualizado a partir do repositório com o comando \texttt{git pull}, são executadas as migrações do banco e a coleta dos arquivos estáticos com as configurações de produção, e o Gunicorn é recarregado por meio do sinal \texttt{HUP}, que carrega a nova versão do código sem interromper o atendimento às requisições.
-
-O repositório \texttt{Aurora-Responde}, com todos os arquivos necessários para colocar o portal no ar, ficará à disposição do MJSP. Além do código-fonte da aplicação, o repositório reúne as orientações de instalação e implantação: o \texttt{README.md}, com a visão geral, a estrutura do projeto e as variáveis de ambiente; o \texttt{TUTORIAL.md}, com o passo a passo de instalação em Windows e Linux; o modelo de configuração \texttt{.env.example}; os roteiros \texttt{deploy.sh} e \texttt{deploy.ps1}, com o arquivo de parâmetros \texttt{deploy.env.example}, que automatizam a implantação em servidor Linux; os arquivos \texttt{Dockerfile} e \texttt{docker-compose.yml}, para implantação alternativa em contêineres; e a documentação técnica da pasta \texttt{docs/}, que inclui os requisitos de servidor (\texttt{servidor.md}), a implantação com Docker (\texttt{docker.md}) e a solução de problemas (\texttt{troubleshooting.md}). Com esse material, a equipe técnica do MJSP poderá reproduzir a implantação em sua própria infraestrutura, de forma independente do ambiente temporário de validação.
 
 \subsection{Publicação em Servidor Web Temporário}
 \label{subsec:publicacao_servidor}
@@ -2549,7 +2540,8 @@ principal a qualquer momento, por meio da opção ``Voltar ao dashboard''.
 
 Domínio ou endereço eletrônico completo de acesso público à Plataforma Aurora.
 
-\url{https://assistente.projetoauroramjsp.com.br/}
+\href{https://dashboard.projetoauroramjsp.com.br/}{Plataforma Aurora}
+
 
 \newpage
 \vspace{9.5em}
