@@ -98,11 +98,18 @@ def _key(filters: dict | None) -> dict:
 
 def por_ano(filters: dict | None) -> list[dict]:
     def _c():
-        rows = (queryset(filters).exclude(NU_ANO="")
-                .values("NU_ANO").annotate(n=Count("id")).order_by("NU_ANO"))
+        an = _an()
+        # Mesmo ano efetivo do painel (DT_NOTIFIC, com fallback em NU_ANO).
+        rows = (
+            an.annotate_ano_efetivo(queryset(filters))
+            .exclude(_ano_efetivo="")
+            .values("_ano_efetivo")
+            .annotate(n=Count("id"))
+            .order_by("_ano_efetivo")
+        )
         out = []
         for r in rows:
-            a = str(r["NU_ANO"] or "").strip()
+            a = str(r["_ano_efetivo"] or "").strip()
             if a.isdigit():
                 out.append({"ano": int(a), "n": int(r["n"] or 0)})
         return out

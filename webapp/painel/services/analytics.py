@@ -11,8 +11,8 @@ from collections import OrderedDict
 from typing import Any
 
 from django.db import connection
-from django.db.models import CharField, Count, IntegerField, Q
-from django.db.models.functions import Cast, Coalesce, Substr
+from django.db.models import Case, CharField, Count, F, IntegerField, Q, Value, When
+from django.db.models.functions import Cast, Substr
 
 from painel.models import ViolbrExterno, ViolenceNotification
 from painel.services import municipios as municipios_lookup
@@ -101,11 +101,51 @@ def base_queryset():
     return qs.exclude(NU_IDADE_N="")
 
 
+def annotate_ano_efetivo(qs):
+    """Ano analítico: preferir o ano de ``DT_NOTIFIC``; senão ``NU_ANO``.
+
+    A série mensal já usa ``DT_NOTIFIC``. Filtrar/agrupar só por ``NU_ANO``
+    excluía 2020 (datas em 2020 com ``NU_ANO`` vazio ou a partir de 2021).
+    Idempotente: se ``_ano_efetivo`` já estiver anotado, devolve o qs.
+    """
+    if "_ano_efetivo" in getattr(qs.query, "annotations", {}):
+        return qs
+    return qs.annotate(
+        _ano_dt=Substr(Cast("DT_NOTIFIC", output_field=CharField()), 1, 4),
+    ).annotate(
+        _ano_efetivo=Case(
+            When(_ano_dt__regex=r"^[12][0-9]{3}$", then=F("_ano_dt")),
+            When(NU_ANO__regex=r"^[12][0-9]{3}$", then=F("NU_ANO")),
+            default=Value(""),
+            output_field=CharField(),
+        ),
+    )
+
+
+def _filter_ano(qs, ano_inicio=None, ano_fim=None, ano=None):
+    """Filtra pelo ano efetivo (``DT_NOTIFIC``, com fallback em ``NU_ANO``)."""
+    ai = str(ano_inicio or "").strip()
+    af = str(ano_fim or "").strip()
+    an = str(ano or "").strip()
+    if an and not ai and not af:
+        ai = af = an
+    if not ai and not af:
+        return qs
+    qs = annotate_ano_efetivo(qs)
+    if ai:
+        qs = qs.filter(_ano_efetivo__gte=ai)
+    if af:
+        qs = qs.filter(_ano_efetivo__lte=af)
+    return qs
+
+
 def apply_filters(qs, filters: dict[str, Any] | None):
     if not filters:
         return qs
 
     for key, field in _DIRECT_FILTERS.items():
+        if key == "ano":
+            continue  # tratado em _filter_ano (DT_NOTIFIC + NU_ANO)
         value = filters.get(key)
         if value in (None, "", []):
             continue
@@ -123,12 +163,12 @@ def apply_filters(qs, filters: dict[str, Any] | None):
         if filters.get(key):
             qs = qs.filter(**{field: "1"})
 
-    ano_inicio = filters.get("ano_inicio")
-    ano_fim = filters.get("ano_fim")
-    if ano_inicio:
-        qs = qs.filter(NU_ANO__gte=str(ano_inicio))
-    if ano_fim:
-        qs = qs.filter(NU_ANO__lte=str(ano_fim))
+    qs = _filter_ano(
+        qs,
+        ano_inicio=filters.get("ano_inicio"),
+        ano_fim=filters.get("ano_fim"),
+        ano=filters.get("ano"),
+    )
 
     faixa = filters.get("faixa_etaria")
     if faixa:
@@ -512,9 +552,9 @@ def dashboard_protection_by_violence(filters=None) -> dict[str, Any]:
 
 
 def dashboard_violence_types(filters=None) -> dict[str, Any]:
-    qs = apply_filters(base_queryset(), filters).exclude(NU_ANO="")
+    qs = annotate_ano_efetivo(apply_filters(base_queryset(), filters)).exclude(_ano_efetivo="")
     rows = (
-        qs.values("NU_ANO")
+        qs.values("_ano_efetivo")
         .annotate(
             fisica=Count("id", filter=Q(VIOL_FISIC="1")),
             psicologica=Count("id", filter=Q(VIOL_PSICO="1")),
@@ -525,9 +565,12 @@ def dashboard_violence_types(filters=None) -> dict[str, Any]:
             trabalho_infantil=Count("id", filter=Q(VIOL_INFAN="1")),
             outras=Count("id", filter=Q(VIOL_OUTR="1")),
         )
-        .order_by("NU_ANO")
+        .order_by("_ano_efetivo")
     )
-    rows = list(rows)
+    rows = [
+        {"NU_ANO": r["_ano_efetivo"], **{k: v for k, v in r.items() if k != "_ano_efetivo"}}
+        for r in rows
+    ]
     labels = [r["NU_ANO"] for r in rows]
     keys = [
         ("Física", "fisica"),

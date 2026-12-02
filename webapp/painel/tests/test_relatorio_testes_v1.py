@@ -5,6 +5,8 @@
 * Ausência de dados: filtro sem registros mostra aviso informativo.
 * Limite de requisições por IP (HTTP 429).
 """
+from datetime import date
+
 from django.core.cache import cache
 from django.test import TestCase, override_settings
 from django.urls import reverse
@@ -105,6 +107,37 @@ class RotulosDashboardTests(TestCase):
         self.assertNotIn("Ignorado", data["labels"])
         self.assertEqual(set(data["labels"]), {"Residência", "Via pública"})
         self.assertEqual(sum(data["datasets"][0]["data"]), 2)
+
+
+@override_settings(AURORA_RATE_LIMIT_ENABLED=False)
+class FiltroAnoEfetivoTests(TestCase):
+    """Ponto 18: filtro de ano deve usar DT_NOTIFIC (com fallback NU_ANO)."""
+
+    def setUp(self):
+        # 2020 só na data da notificação (NU_ANO vazio) — caso que zerava o painel.
+        _nova(NU_ANO="", DT_NOTIFIC=date(2020, 3, 15), SG_UF_OCOR="29",
+              ID_MN_OCOR="292740", VIOL_SEXU="1")
+        _nova(NU_ANO="", DT_NOTIFIC=date(2020, 8, 1), SG_UF_OCOR="29",
+              ID_MN_OCOR="292740", VIOL_SEXU="1")
+        # 2024 clássico só em NU_ANO
+        _nova(NU_ANO="2024", DT_NOTIFIC=date(2024, 1, 10), SG_UF_OCOR="29",
+              ID_MN_OCOR="292740")
+
+    def test_filtro_2020_nao_zera(self):
+        kpis = analytics.overview_kpis({"ano_inicio": "2020", "ano_fim": "2020"})
+        self.assertEqual(kpis["total"], 2)
+        self.assertEqual(kpis["violencia_sexual"], 2)
+
+    def test_serie_mensal_com_filtro_2020(self):
+        data = analytics.dashboard_monthly_series(
+            {"ano_inicio": "2020", "ano_fim": "2020"})
+        self.assertTrue(data["labels"])
+        self.assertTrue(all(lbl.startswith("2020-") for lbl in data["labels"]))
+
+    def test_tipos_por_ano_inclui_2020(self):
+        data = analytics.dashboard_violence_types({})
+        self.assertIn("2020", data["labels"])
+        self.assertIn("2024", data["labels"])
 
 
 class LimiteRequisicoesTests(TestCase):
