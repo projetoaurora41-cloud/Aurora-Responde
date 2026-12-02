@@ -84,6 +84,29 @@ class AusenciaDeDadosTests(TestCase):
         self.assertContains(resp, "btn-export-csv")
 
 
+@override_settings(AURORA_RATE_LIMIT_ENABLED=False)
+class RotulosDashboardTests(TestCase):
+    def setUp(self):
+        _nova(LOCAL_OCOR="01")          # Residência
+        _nova(LOCAL_OCOR="99")          # Ignorado (código)
+        _nova(LOCAL_OCOR="")            # em branco → também Ignorado
+        _nova(LOCAL_OCOR="XX")          # desconhecido → Ignorado
+        _nova(LOCAL_OCOR="06", VIOL_SEXU="1", SEX_ESTUPR="1")
+
+    def test_sexual_subtypes_titulo_e_legenda(self):
+        dash = analytics.get_dashboard("sexual_subtypes")
+        self.assertEqual(dash["title"], "Subtipos da violência sexual")
+        data = analytics.dashboard_sexual_subtypes({})
+        self.assertEqual(data["datasets"][0]["label"], "Notificações")
+        self.assertIn("Estupro", data["labels"])
+
+    def test_local_ignora_valores_ignorado(self):
+        data = analytics.dashboard_heatmap_by_local({})
+        self.assertNotIn("Ignorado", data["labels"])
+        self.assertEqual(set(data["labels"]), {"Residência", "Via pública"})
+        self.assertEqual(sum(data["datasets"][0]["data"]), 2)
+
+
 class LimiteRequisicoesTests(TestCase):
     def setUp(self):
         cache.clear()

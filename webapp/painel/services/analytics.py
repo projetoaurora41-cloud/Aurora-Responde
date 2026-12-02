@@ -427,7 +427,7 @@ def dashboard_sexual_subtypes(filters=None) -> dict[str, Any]:
     pairs.sort(key=lambda p: p[1], reverse=True)
     return {
         "labels": [p[0] for p in pairs],
-        "datasets": [{"label": "Casos", "data": [p[1] for p in pairs]}],
+        "datasets": [{"label": "Notificações", "data": [p[1] for p in pairs]}],
         "rows": [{"subtipo": label, "total": value} for label, value in pairs],
     }
 
@@ -647,6 +647,14 @@ _LOCAL_LABELS = {
 }
 
 
+def _rotulo_local(code) -> str | None:
+    """Rótulo do local de ocorrência; None para ignorado/em branco/código desconhecido."""
+    lab = _LOCAL_LABELS.get((code or "").strip())
+    if lab is None or lab == "Ignorado":
+        return None
+    return lab
+
+
 def _classify_hour(hora: str) -> str:
     if not hora:
         return "Sem registro"
@@ -674,12 +682,15 @@ def dashboard_occurrence_context(filters=None) -> dict[str, Any]:
     by_local = (
         qs.values("LOCAL_OCOR").annotate(total=Count("id")).order_by("-total")
     )
+    local_acc: "OrderedDict[str, int]" = OrderedDict()
+    for r in by_local:
+        lab = _rotulo_local(r["LOCAL_OCOR"])
+        if not lab:
+            continue
+        local_acc[lab] = local_acc.get(lab, 0) + (r["total"] or 0)
     local_rows = [
-        {
-            "local": _LOCAL_LABELS.get(r["LOCAL_OCOR"] or "", "Ignorado"),
-            "total": r["total"],
-        }
-        for r in by_local
+        {"local": lab, "total": total}
+        for lab, total in sorted(local_acc.items(), key=lambda kv: -kv[1])
     ]
 
     hour_buckets: dict[str, int] = OrderedDict(
@@ -724,21 +735,29 @@ def dashboard_heatmap_by_local(filters=None) -> dict[str, Any]:
         )
         .order_by("-total")
     )
-    rows = list(rows)
+    # Agrega por rótulo e descarta "Ignorado"/código desconhecido (vários códigos
+    # caíam no mesmo rótulo e apareciam repetidos no gráfico).
+    by_label: "OrderedDict[str, dict[str, int]]" = OrderedDict()
+    for r in rows:
+        lab = _rotulo_local(r["LOCAL_OCOR"])
+        if not lab:
+            continue
+        slot = by_label.setdefault(
+            lab, {"total": 0, "violencia_sexual": 0, "exploracao_sexual": 0})
+        slot["total"] += r["total"] or 0
+        slot["violencia_sexual"] += r["violencia_sexual"] or 0
+        slot["exploracao_sexual"] += r["exploracao_sexual"] or 0
+    ordered = sorted(by_label.items(), key=lambda kv: -kv[1]["total"])
     return {
-        "labels": [_LOCAL_LABELS.get(r["LOCAL_OCOR"] or "", "Ignorado") for r in rows],
+        "labels": [lab for lab, _ in ordered],
         "datasets": [
-            {"label": "Total", "data": [r["total"] for r in rows]},
-            {"label": "Violência sexual", "data": [r["violencia_sexual"] for r in rows]},
-            {"label": "Exploração sexual", "data": [r["exploracao_sexual"] for r in rows]},
+            {"label": "Total", "data": [agg["total"] for _, agg in ordered]},
+            {"label": "Violência sexual",
+             "data": [agg["violencia_sexual"] for _, agg in ordered]},
+            {"label": "Exploração sexual",
+             "data": [agg["exploracao_sexual"] for _, agg in ordered]},
         ],
-        "rows": [
-            {
-                "local": _LOCAL_LABELS.get(r["LOCAL_OCOR"] or "", "Ignorado"),
-                **{k: v for k, v in r.items() if k != "LOCAL_OCOR"},
-            }
-            for r in rows
-        ],
+        "rows": [{"local": lab, **agg} for lab, agg in ordered],
     }
 
 
@@ -818,7 +837,7 @@ DASHBOARDS: list[dict[str, Any]] = [
     },
     {
         "key": "sexual_subtypes",
-        "title": "Tipos de Violência",
+        "title": "Subtipos da violência sexual",
         "priority": "Alta",
         "chart": "bar",
         "fn": dashboard_sexual_subtypes,
