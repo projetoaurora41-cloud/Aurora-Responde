@@ -23,11 +23,19 @@ class EscopoTests(SimpleTestCase):
 
 class RespostasFixasTests(SimpleTestCase):
     def test_denuncia(self):
-        for q in ("Como denunciar de forma anônima?", "A plataforma Aurora recebe denúncias?"):
+        for q in (
+            "Como denunciar de forma anônima?",
+            "A plataforma Aurora recebe denúncias?",
+            # Formulações do relatório 30/11 que caiam na série nacional:
+            "posso fazer denuncia pelo aurora?",
+            "como faço pra denunciar sem me identificar",
+            "posso fazer denuncia pelo aurora",
+            "A plataforma Aurora recebe denuncias?",
+        ):
             txt = r._resposta_fixa(q) or ""
-            self.assertIn("Disque 100", txt)
-            self.assertIn("não recebe denúncias", txt)
-            self.assertNotIn("CACIA", txt)
+            self.assertIn("Disque 100", txt, q)
+            self.assertIn("não recebe denúncias", txt, q)
+            self.assertNotIn("CACIA", txt, q)
 
     def test_como_consultar(self):
         self.assertIn("Aplicar filtros", r._resposta_fixa("Como consulto os dados do meu estado?") or "")

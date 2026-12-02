@@ -611,13 +611,12 @@ def _is_offscope(user_text: str, tem_contexto: bool = False) -> bool:
 # ---------------------------------------------------------------------------
 # Orientações fixas (sem LLM, sem consulta): denúncia e uso do portal.
 # ---------------------------------------------------------------------------
+# Qualquer menção a denúncia/denunciar (com ou sem acento — `_norm` remove)
+# deve ir para o encaminhamento oficial, nunca para a série SINAN.
 _DENUNCIA_RE = re.compile(
-    r"como (eu )?(faco para |posso |devo |faz para )?denunci|onde (eu )?(posso |devo )?denunci|"
-    r"denuncia anonima|denunciar (de forma |anonim)|anonimamente|canais? (oficiais? )?de denuncia|"
-    r"(aurora|plataforma|portal|site|voce|voces|assistente).{0,40}(recebe|aceita|registra|faz|encaminha)\w* denuncia|"
-    r"(posso|consigo|da para|tem como) (fazer uma |registrar uma |fazer a )?denuncia(r)? (aqui|por aqui|pelo|pela|no|na)|"
-    r"(fazer|registrar) uma denuncia|como funciona o disque 100|o que e o disque 100|"
-    r"para quem (eu )?(ligo|denuncio|conto)")
+    r"\bdenunci|"  # denuncia, denunciar, denuncias, denuncio, ...
+    r"disque ?100|"
+    r"para quem (eu )?(ligo|conto)\b")
 
 _COMO_CONSULTAR_RE = re.compile(
     r"como (eu )?(consulto|consultar|vejo|ver|acesso|acessar|encontro|encontrar|filtro|filtrar|"
