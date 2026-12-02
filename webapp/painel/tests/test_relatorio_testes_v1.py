@@ -77,6 +77,12 @@ class AusenciaDeDadosTests(TestCase):
         resp = self.client.get(reverse("dashboards"))
         self.assertNotContains(resp, "Nenhuma notificação encontrada para a combinação de filtros")
 
+    def test_botao_exportar_csv_nos_cards(self):
+        resp = self.client.get(reverse("dashboards"))
+        self.assertContains(resp, 'data-export-csv="uf_map"')
+        self.assertContains(resp, 'aria-label="Exportar CSV"')
+        self.assertContains(resp, "btn-export-csv")
+
 
 class LimiteRequisicoesTests(TestCase):
     def setUp(self):

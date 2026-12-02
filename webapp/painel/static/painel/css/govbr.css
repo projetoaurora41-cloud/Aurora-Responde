@@ -747,6 +747,22 @@ a { color: var(--gov-blue); }
 .chart-status[data-kind="loading"] { border-style: solid; border-color: transparent; background: transparent; color: #6b7280; }
 .chart-status[data-kind="error"] { color: #b91c1c; border-color: #f3c2c2; background: #fff7f7; }
 .table-rows { max-height: 240px; overflow-y: auto; font-size: .85rem; }
+.table-actions {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: .75rem;
+}
+.table-actions .table-details { flex: 1 1 auto; min-width: 0; }
+.table-actions .btn-export-csv {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: .25rem .45rem;
+  line-height: 1;
+}
+.table-actions .btn-export-csv svg { display: block; }
 
 /* --- Rodapé ----------------------------------------------------------- */
 .gov-footer {

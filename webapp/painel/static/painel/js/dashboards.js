@@ -11,21 +11,74 @@
 
   function color(i) { return PALETTE[i % PALETTE.length]; }
 
+  /** Linhas da tabela detalhada por card — fonte do Exportar CSV. */
+  const tableRowsByKey = Object.create(null);
+
   function buildUrl(key) {
     const base = window.AURORA.apiUrl.replace("KEY", encodeURIComponent(key));
     const qs = window.AURORA.filterParams || "";
     return qs ? base + "?" + qs : base;
   }
 
+  function csvEscape(value) {
+    const s = value == null ? "" : String(value);
+    if (/[",\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+
+  function rowsToCsv(rows) {
+    if (!rows || !rows.length) return "";
+    const cols = Object.keys(rows[0]);
+    const lines = [cols.map(csvEscape).join(",")];
+    for (const row of rows) {
+      lines.push(cols.map((c) => csvEscape(row[c])).join(","));
+    }
+    return lines.join("\r\n");
+  }
+
+  function exportFilename(key) {
+    const qs = (window.AURORA.filterParams || "").replace(/[^a-zA-Z0-9=_&-]/g, "");
+    const suffix = qs ? "-" + qs.replace(/[=&]/g, "_").slice(0, 80) : "";
+    return "aurora-" + key + suffix + ".csv";
+  }
+
+  function setExportEnabled(key, enabled) {
+    const btn = document.querySelector('[data-export-csv="' + key + '"]');
+    if (btn) btn.disabled = !enabled;
+  }
+
+  function downloadCsv(key) {
+    const rows = tableRowsByKey[key];
+    if (!rows || !rows.length) return;
+    const blob = new Blob(["\uFEFF" + rowsToCsv(rows)], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = exportFilename(key);
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
   function fillTable(key, rows) {
     const table = document.getElementById("table-" + key);
-    if (!table || !rows || !rows.length) return;
+    if (!table) return;
+    if (!rows || !rows.length) {
+      tableRowsByKey[key] = null;
+      table.querySelector("thead").innerHTML = "";
+      table.querySelector("tbody").innerHTML = "";
+      setExportEnabled(key, false);
+      return;
+    }
+    tableRowsByKey[key] = rows;
     const cols = Object.keys(rows[0]);
     table.querySelector("thead").innerHTML =
       "<tr>" + cols.map(c => "<th>" + c + "</th>").join("") + "</tr>";
     table.querySelector("tbody").innerHTML = rows
       .map(r => "<tr>" + cols.map(c => "<td>" + (r[c] ?? "") + "</td>").join("") + "</tr>")
       .join("");
+    setExportEnabled(key, true);
   }
 
   function makeBarOrLine(canvas, payload, type) {
@@ -201,6 +254,7 @@
       payload = await resp.json();
     } catch (e) {
       setStatus(canvas, "Falha ao carregar o gráfico: " + e.message, "error");
+      fillTable(meta.key, null);
       return;
     }
     const type = (payload.chart || meta.chart || "bar").toLowerCase();
@@ -211,6 +265,7 @@
     }
     if (payloadVazio(payload.data)) {
       setStatus(canvas, MSG_SEM_DADOS, "empty");
+      fillTable(meta.key, null);
       return;
     }
     setStatus(canvas, null);
@@ -419,8 +474,18 @@
     updatePeriodLabels(opts.anos || []);
   }
 
+  function setupExportButtons() {
+    document.querySelectorAll("[data-export-csv]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.getAttribute("data-export-csv");
+        if (key) downloadCsv(key);
+      });
+    });
+  }
+
   async function init() {
     await setupFilters();
+    setupExportButtons();
     if (!window.AURORA || !Array.isArray(window.AURORA.dashboards)) return;
     agendarDashboards(window.AURORA.dashboards);
   }
