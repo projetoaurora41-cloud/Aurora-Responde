@@ -12,7 +12,7 @@ from django.utils.formats import number_format
 from django.views.decorators.http import require_GET
 
 from mapas import queries as mapas_queries
-from painel.data.faq import EIXOS_FAQ
+from painel.data.faq import EIXOS_FAQ, ITENS_FAQ
 from painel.data.recursos import CATEGORIAS_RECURSOS
 from painel.forms import DashboardFilterForm
 from painel.services import analytics, cache as agg_cache, municipios as municipios_lookup
@@ -36,8 +36,12 @@ def links_uteis(request):
 
 @require_GET
 def perguntas_frequentes(request):
+    n_total = len(ITENS_FAQ)
+    n_validados = sum(1 for i in ITENS_FAQ if i.get("validado"))
     return render(request, "painel/perguntas_frequentes.html", {
         "eixos": EIXOS_FAQ,
+        "n_total": n_total,
+        "n_validados": n_validados,
     })
 
 

@@ -267,6 +267,21 @@
     }
     .ar-risk svg { width: 20px; height: 20px; flex: 0 0 20px; margin-top: 2px; color: var(--gov-red); }
     .ar-risk p { margin: 0; }
+    .ar-risk-embed {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      background: #fdecec;
+      border: 1px solid #f3c7c4;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin: 0 16px 10px;
+      color: var(--gov-text);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .ar-risk-embed svg { width: 18px; height: 18px; flex: 0 0 18px; margin-top: 1px; color: var(--gov-red); }
+    .ar-risk-embed p { margin: 0; }
     .ar-card, .ar-scope {
       border: 1px solid var(--gov-border);
       border-radius: 8px;
@@ -372,7 +387,11 @@
                   <div class="ar-meta">
                     {% if m.elapsed_seconds %}<span class="ar-tag">{{ m.elapsed_seconds|floatformat:1 }}s</span>{% endif %}
                     {% if m.tokens_completion %}<span class="ar-tag" title="tokens do Jurema (prompt + resposta)">{{ m.tokens_prompt|default:0 }} + {{ m.tokens_completion }} tokens</span>{% endif %}
-                    <span class="ar-tag" title="LLM que redigiu a resposta">Jurema-7B</span>
+                    {% if m.tokens_completion %}
+                      <span class="ar-tag" title="LLM que redigiu a resposta">Jurema-7B</span>
+                    {% else %}
+                      <span class="ar-tag" title="Texto montado a partir da base consultada ou resposta preparada">Texto da fonte</span>
+                    {% endif %}
                   </div>
                 </div>
               {% elif m.role == "tool" %}
@@ -400,6 +419,12 @@
         {% endif %}
 
         <div class="ar-composer-wrap">
+          {% if embed %}
+          <div class="ar-risk-embed" role="note">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+            <p>Em risco iminente, <strong>ligue 190</strong>. Para denunciar: Disque 100 ou Conselho Tutelar.</p>
+          </div>
+          {% endif %}
           <form method="post" action="{% url 'chat:send' thread.pk %}" class="ar-composer" id="composer" enctype="multipart/form-data">
             {% csrf_token %}
             {% if embed %}<input type="hidden" name="embed" value="1">{% endif %}
@@ -420,7 +445,7 @@
               </button>
             </div>
           </form>
-          <p class="ar-hint">A Aurora identifica a fonte e o Jurema redige a resposta. Dados SINAN/SIPIA-CT — confira as fontes.</p>
+          <p class="ar-hint">A Aurora escolhe a fonte; textos jurídicos e de dados vêm da base. O Jurema aparece na etiqueta quando redige. Enter envia · Shift+Enter quebra linha. Confira as fontes SINAN/SIPIA-CT.</p>
         </div>
       </section>
 
@@ -486,7 +511,10 @@
     const grow = () => { input.style.height = 'auto'; input.style.height = Math.min(input.scrollHeight, 128) + 'px'; };
     input.addEventListener('input', () => { grow(); syncSend(); });
     input.addEventListener('keydown', e => {
-      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && canSend()) { composer.requestSubmit(); }
+      if (e.key !== 'Enter') return;
+      if (e.shiftKey) return; // Shift+Enter: quebra de linha
+      e.preventDefault();
+      if (canSend()) composer.requestSubmit();
     });
   }
 

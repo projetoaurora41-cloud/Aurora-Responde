@@ -4,7 +4,7 @@
 {% block title %}Perguntas Frequentes — Exploração sexual de crianças e adolescentes | Aurora{% endblock %}
 
 {% block extra_head %}
-  <meta name="description" content="50 perguntas e respostas validadas pelo MJSP e MDHC, organizadas em cinco grupos: proteção, legislação, sinais de alerta, prevenção e rede de proteção.">
+  <meta name="description" content="{{ n_total }} perguntas e respostas com fonte oficial; {{ n_validados }} validadas pelo MJSP e MDHC. Organizadas em cinco grupos: proteção, legislação, sinais de alerta, prevenção e rede de proteção.">
 {% endblock %}
 
 {% block content %}
@@ -18,8 +18,9 @@
   <aside class="links-aviso" role="note">
     A Plataforma Aurora não recebe denúncias. Em risco imediato, ligue 190; para
     registrar o fato, dirija-se à delegacia (B.O.); para denúncia ou proteção, ligue
-    para o Disque 100 ou dirija-se ao Conselho Tutelar. Conteúdo validado pelo
-    MJSP e pelo MDHC.
+    para o Disque 100 ou dirija-se ao Conselho Tutelar. Cada resposta indica a fonte
+    oficial. {{ n_validados }} de {{ n_total }} respostas foram validadas pelo MJSP e
+    pelo MDHC (selo abaixo da resposta).
   </aside>
 
   <div class="links-toolbar">

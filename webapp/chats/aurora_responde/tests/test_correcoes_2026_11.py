@@ -58,6 +58,16 @@ class RotaJuridicaTests(SimpleTestCase):
         self.assertEqual(r._limpar_parecer("Analisando as alternativas: A) x B) y"), "")
         self.assertEqual(r._limpar_parecer("Resposta: art. 244"), "")
 
+    def test_art_244a_caput_sem_prostituicao(self):
+        achados = leis_corpus.por_tema(
+            "Qual a pena prevista no ECA para quem submete criança ou adolescente "
+            "à exploração sexual?")
+        self.assertTrue(achados)
+        texto = achados[0]["texto"]
+        self.assertIn("exploração sexual", texto)
+        self.assertIn("15.487/2026", texto)
+        self.assertNotIn("prostituição ou à exploração sexual", texto)
+
 
 class RiscoTests(SimpleTestCase):
     def test_adolescente_fotos(self):

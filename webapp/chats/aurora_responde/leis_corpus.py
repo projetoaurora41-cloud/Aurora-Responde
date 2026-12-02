@@ -239,17 +239,18 @@ LEIS: list[dict[str, str]] = [
         "lei": "Estatuto da Criança e do Adolescente (Lei 8.069/1990)",
         "artigo": "Art. 244-A — Exploração sexual de criança ou adolescente",
         "texto": (
-            "Submeter criança ou adolescente à prostituição ou à exploração sexual. "
-            "Pena: reclusão de 4 a 10 anos e multa, além da perda de bens e valores "
-            "utilizados na prática criminosa em favor do Fundo dos Direitos da Criança "
-            "e do Adolescente. Incorrem nas mesmas penas o proprietário, o gerente ou o "
-            "responsável pelo local em que se verifique a submissão. No Código Penal, "
-            "o art. 218-B (favorecimento da prostituição ou de outra forma de "
-            "exploração sexual de vulnerável) também tipifica a conduta. Atenção: o "
-            "art. 244 do ECA trata de outra coisa (venda de fogos de artifício a "
-            "criança ou adolescente)."
+            "Submeter criança ou adolescente, como tais definidos no caput do art. 2º "
+            "desta Lei, à exploração sexual, se o fato não constituir crime mais grave "
+            "(redação dada pela Lei 15.487/2026). Pena: reclusão de 4 a 10 anos e "
+            "multa, além da perda de bens e valores utilizados na prática criminosa em "
+            "favor do Fundo dos Direitos da Criança e do Adolescente. Incorrem nas "
+            "mesmas penas o proprietário, o gerente ou o responsável pelo local em que "
+            "se verifique a submissão. No Código Penal, o art. 218-B (favorecimento da "
+            "prostituição ou de outra forma de exploração sexual de vulnerável) também "
+            "tipifica a conduta. Atenção: o art. 244 do ECA trata de outra coisa "
+            "(venda de fogos de artifício a criança ou adolescente)."
         ),
-        "fonte": "ECA, art. 244-A; Código Penal, art. 218-B",
+        "fonte": "ECA, art. 244-A (Lei 15.487/2026); Código Penal, art. 218-B",
         "chaves": r"exploracao sexual.{0,80}(pena|crime|lei|eca|artigo|punid|preve)|"
                   r"(pena|crime|lei|eca|artigo|punid|preve).{0,80}exploracao sexual|"
                   r"prostituicao infantil|prostituicao de (criancas|adolescentes|menores)|244-a",
