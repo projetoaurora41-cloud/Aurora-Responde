@@ -169,3 +169,40 @@ class LimiteRequisicoesTests(TestCase):
         for _ in range(3):
             resp = self.client.get("/static/painel/css/govbr.css", REMOTE_ADDR="10.0.0.3")
             self.assertNotEqual(resp.status_code, 429)
+
+
+@override_settings(AURORA_RATE_LIMIT_ENABLED=False)
+class Recorte0a17Tests(TestCase):
+    """Relatório 30/11, itens 10, 13 e 19: painel e assistente contam 0–17 anos."""
+
+    def setUp(self):
+        _nova(NU_IDADE_N="2010")   # 10 dias  -> entra (menor de 1 ano)
+        _nova(NU_IDADE_N="4003")   # 3 anos   -> entra
+        _nova(NU_IDADE_N="4013")   # 13 anos  -> entra
+        _nova(NU_IDADE_N="4017")   # 17 anos  -> entra
+        _nova(NU_IDADE_N="4018")   # 18 anos  -> fora
+        _nova(NU_IDADE_N="4045")   # adulto   -> fora
+        _nova(NU_IDADE_N="")       # sem idade -> fora
+
+    def test_cartao_conta_so_0_a_17(self):
+        self.assertEqual(analytics.overview_kpis({})["total"], 4)
+
+    def test_faixa_00_04_inclui_menores_de_1_ano(self):
+        rows = {r["faixa_etaria"]: r for r in analytics.dashboard_age_pyramid({})["rows"]}
+        f = rows["00-04"]
+        self.assertEqual(f["masculino"] + f["feminino"], 0)  # sexo não informado
+        self.assertEqual(analytics._filter_age_band(analytics.base_queryset(), "00-04").count(), 2)
+        # A soma das faixas é igual ao cartão.
+        soma = sum(analytics._filter_age_band(analytics.base_queryset(), b).count()
+                   for b in ("00-04", "05-09", "10-13", "14-17"))
+        self.assertEqual(soma, analytics.overview_kpis({})["total"])
+
+    def test_estupro_de_vulneravel_so_ate_13(self):
+        from chats.aurora_responde import fonte_painel as fp
+        self.assertEqual(fp.total({"violencia_sexual": True, "menor_de_14": True}), 3)
+
+    def test_mapa_mais_sem_uf_fecha_com_cartao(self):
+        _nova(SG_UF_OCOR="")
+        m = analytics.dashboard_uf_map({})
+        self.assertEqual(m["total_mapa"] + m["sem_uf"], analytics.overview_kpis({})["total"])
+        self.assertEqual(m["sem_uf"], 1)

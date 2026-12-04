@@ -89,6 +89,10 @@ def queryset(filters: dict | None):
     qs = an.apply_filters(an.base_queryset(), painel_filters(filters))
     for k in violencias(filters):
         qs = qs.filter(**{VIOL_COLS[k]: "1"})
+    if (filters or {}).get("menor_de_14"):
+        # Estupro de vulnerável: vítima menor de 14 anos (NU_IDADE_N até 4013;
+        # menores de 1 ano vêm codificados em horas/dias/meses: 1xxx a 3xxx).
+        qs = qs.filter(NU_IDADE_N__lte=an.IDADE_MAX_MENOR_14)
     return qs
 
 

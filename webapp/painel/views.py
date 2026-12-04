@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 
+from django.conf import settings
 from django.db.models import Count, Q
 from django.http import JsonResponse
 from django.shortcuts import redirect, render
@@ -67,6 +68,8 @@ def dashboards(request):
         # Filtros aplicados, mas nenhuma notificação corresponde a eles.
         "sem_resultados": bool(has_data and filters and not kpis_raw.get("total")),
         "kpis": kpis,
+        "fonte_dados": settings.AURORA_FONTE_DADOS,
+        "data_extracao": settings.AURORA_DATA_EXTRACAO,
     })
 
 

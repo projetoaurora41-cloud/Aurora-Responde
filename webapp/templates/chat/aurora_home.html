@@ -245,6 +245,7 @@
     .ar-thinking { margin: 0 0 16px; }
     .ar-think-stage { display: flex; align-items: center; gap: 8px; font-size: 14px; color: #3e4c5c; padding: 3px 0; }
     .ar-think-stage.done { color: var(--gov-text); }
+    .ar-think-note { margin: 6px 0 0; font-size: 12.5px; line-height: 1.45; color: #5b6878; }
     .ar-think-stage .sp {
       width: 8px; height: 8px; border-radius: 50%; background: var(--gov-blue); flex: 0 0 8px;
       animation: arpulse 1.1s ease-out infinite;
@@ -465,7 +466,7 @@
             </li>
             <li>
               <h3>Conselho Tutelar (SIPIA-CT)</h3>
-              <p class="ex">“Como estão os atendimentos do Conselho Tutelar?”</p>
+              <p class="ex">“Quais os direitos violados mais registrados no SIPIA em São Paulo?”</p>
               <p class="dest">Consulta a base do SIPIA-CT.</p>
             </li>
             <li>
@@ -572,8 +573,12 @@
 
   if (thread) thread.scrollTop = thread.scrollHeight;
 
-  const STAGES = ['Lendo a pergunta', 'Identificando a fonte certa', 'Consultando dados e leis',
-                  'Organizando as informações', 'Redigindo a resposta em português'];
+  // Etapas reais de espera: antes, cinco etapas ficavam verdes por relógio em
+  // ~7 s enquanto o servidor ainda consultava (até ~2 min na 1ª consulta de um
+  // recorte — relatório 30/11, item 15). Agora um único indicador com o tempo
+  // decorrido e um aviso honesto sobre a espera.
+  const AVISO_ESPERA = 'Consultas de dados podem levar até 2 minutos na primeira vez ' +
+    'em que um recorte é pedido; perguntas sobre lei saem em poucos segundos.';
   function thinkingOverlay(text) {
     const inner = thread.querySelector('.ar-inner');
     const hello = inner.querySelector('.ar-hello');
@@ -596,20 +601,25 @@
     t.innerHTML = '<div class="ar-who">Aurora</div><div class="ar-think-card" id="ar-stages"></div>';
     inner.appendChild(t);
     const box = t.querySelector('#ar-stages');
-    STAGES.forEach((s) => {
-      const el = document.createElement('div');
-      el.className = 'ar-think-stage';
-      el.innerHTML = '<span class="sp"></span><span></span>';
-      el.querySelector('span:last-child').textContent = s;
-      box.appendChild(el);
-    });
-    let i = 0;
-    const els = box.querySelectorAll('.ar-think-stage');
+    const el = document.createElement('div');
+    el.className = 'ar-think-stage';
+    el.setAttribute('role', 'status');
+    el.innerHTML = '<span class="sp"></span><span class="lbl"></span>';
+    const lbl = el.querySelector('.lbl');
+    box.appendChild(el);
+    const nota = document.createElement('p');
+    nota.className = 'ar-think-note';
+    nota.hidden = true;
+    nota.textContent = AVISO_ESPERA;
+    box.appendChild(nota);
+    const t0 = Date.now();
     const tick = () => {
-      if (i > 0) els[i - 1].classList.add('done');
-      if (i < els.length) { i++; setTimeout(tick, 1400); }
+      const s = Math.round((Date.now() - t0) / 1000);
+      lbl.textContent = s < 2 ? 'Consultando a fonte certa…' : `Consultando a fonte certa… ${s} s`;
+      if (s >= 4) nota.hidden = false;
     };
     tick();
+    setInterval(tick, 1000);
     thread.scrollTop = thread.scrollHeight;
   }
   if (composer) composer.addEventListener('submit', () => {

@@ -1,5 +1,6 @@
 from django.contrib import admin
 from django.contrib.auth import views as auth_views
+from django.views.generic import RedirectView
 from django.urls import include, path
 
 from chats.aurora_responde import views as chat_views
@@ -14,6 +15,8 @@ urlpatterns = [
     path("", painel_views.inicio, name="home"),
     path("links-uteis/", painel_views.links_uteis, name="links_uteis"),
     path("perguntas-frequentes/", painel_views.perguntas_frequentes, name="perguntas_frequentes"),
+    # Endereço antigo citado em materiais (relatório 30/11, item 26): /ajuda dava 404.
+    path("ajuda/", RedirectView.as_view(pattern_name="perguntas_frequentes", permanent=True)),
     path("aurora/", painel_views.dashboards, name="dashboards"),
     path("aurora/distribuicao-geografica/", painel_views.distribuicao_geografica, name="distribuicao_geografica"),
     path("aurora/api/filters/", painel_views.filter_options, name="filter_options"),

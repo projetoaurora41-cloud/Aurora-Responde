@@ -218,7 +218,13 @@ def tool_rag_juridico(args: dict, ctx) -> dict:
     # 1) Recupera trechos do corpus jurídico curado (leis). Primeiro pelo TEMA
     #    (regex curada por artigo); se nada casar, cai na busca por palavras.
     from . import leis_corpus
-    encontrados = leis_corpus.por_tema(query, limit=2) or leis_corpus.buscar(query, limit=min(limit, 2))
+    #    A busca por palavras soltas só entra quando a pergunta cita uma lei ou
+    #    artigo (ex.: "Lei 14.344", "art. 245"): sem isso ela devolvia artigos
+    #    de outro assunto com aparência de resposta certa (relatório 30/11:
+    #    "menina de 13 anos" -> art. 132; "trabalho infantil" -> art. 149-A).
+    encontrados = leis_corpus.por_tema(query, limit=2)
+    if not encontrados and leis_corpus.cita_norma(query):
+        encontrados = leis_corpus.buscar(query, limit=min(limit, 2))
     trechos = [
         {"ref": t["ref"], "lei": t["lei"], "artigo": t["artigo"],
          "texto": t["texto"][:1600], "fonte": t["fonte"]}
@@ -239,8 +245,7 @@ def tool_rag_juridico(args: dict, ctx) -> dict:
     if not trechos and not parecer:
         return {"disponivel": False,
                 "fonte": "Base jurídica do Aurora",
-                "erro": ("Não encontrei na base jurídica do Aurora um trecho de lei "
-                         "sobre esse tema.")}
+                "erro": leis_corpus.MSG_SEM_TEMA}
 
     return {
         "disponivel": True,

@@ -175,6 +175,28 @@ else:
         }
     }
 
+# Cache das AGREGAÇÕES (painel, mapas e números do assistente). A 1ª consulta de
+# um recorte varre ~3 mi de linhas e levava até ~2 min (relatório 30/11, item
+# 15). Sem Valkey, o LocMemCache é por processo e se perde a cada restart; por
+# isso as agregações vão para um cache em ARQUIVO, compartilhado entre workers,
+# que sobrevive ao deploy e pode ser pré-aquecido com
+# `python manage.py aquecer_cache`. Os dados só mudam a cada carga do SINAN.
+if _VALKEY_URL:
+    CACHES["dados"] = {**CACHES["default"], "KEY_PREFIX": "aurora-dados", "TIMEOUT": None}
+else:
+    CACHES["dados"] = {
+        "BACKEND": "django.core.cache.backends.filebased.FileBasedCache",
+        "LOCATION": os.getenv("AURORA_CACHE_DIR", str(BASE_DIR.parent / ".cache" / "aurora-dados")),
+        "TIMEOUT": None,
+        "OPTIONS": {"MAX_ENTRIES": 20000},
+    }
+
+# Fonte e data de extração exibidas no topo do Painel (relatório 30/11, item 21).
+AURORA_FONTE_DADOS = os.getenv(
+    "AURORA_FONTE_DADOS",
+    "SINAN, Ministério da Saúde — Notificações de violência interpessoal/autoprovocada (VIOLBR)")
+AURORA_DATA_EXTRACAO = os.getenv("AURORA_DATA_EXTRACAO", "").strip()
+
 # Limites alinhados à frente de segurança (encaminhamentos 25 / 27).
 AURORA_MAX_INPUT_CHARS = int(os.getenv("AURORA_MAX_INPUT_CHARS", "2000"))
 GUARDRAILS_RATE_LIMIT_PER_MIN = int(os.getenv("GUARDRAILS_RATE_LIMIT_PER_MIN", "10"))

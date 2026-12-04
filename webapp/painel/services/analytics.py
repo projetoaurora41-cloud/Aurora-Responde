@@ -87,18 +87,28 @@ _MARKER_FILTERS: dict[str, str] = {
 }
 
 
-def base_queryset():
-    """Notifications restricted to children/adolescents (0–17 years).
+# NU_IDADE_N segue a codificação do SINAN: 1º dígito = unidade (1 hora, 2 dia,
+# 3 mês, 4 ano) e os três seguintes = quantidade. Menores de 1 ano vêm como
+# 1xxx/2xxx/3xxx; de 0 a 17 anos completos, 4000–4017. Como são textos de 4
+# dígitos, a comparação lexicográfica equivale à numérica.
+IDADE_MIN = "1000"          # menor de 1 ano (horas)
+IDADE_MAX = "4017"          # 17 anos
+IDADE_MAX_MENOR_14 = "4013"  # 13 anos (estupro de vulnerável: menor de 14)
 
-    Reads from the external ``sinan.VIOLBR`` table when available (PostgreSQL),
-    otherwise from the uploaded :class:`ViolenceNotification` table. Both expose
-    the same field names, so the rest of this module is backend-agnostic.
+
+def base_queryset():
+    """Notificações de crianças e adolescentes (0 a 17 anos).
+
+    O Painel e o Aurora Responde falam em "violência contra crianças e
+    adolescentes", mas até 12/2026 somavam todas as idades (3,08 mi; só 0–17
+    são ~0,8 mi — relatório de 30/11, itens 10, 13 e 19). O recorte 0–17 é o
+    padrão de todos os cartões, gráficos, mapas e respostas do assistente.
+
+    Lê a tabela externa ``sinan.VIOLBR`` quando disponível (PostgreSQL); senão,
+    a tabela :class:`ViolenceNotification`. Os dois têm os mesmos campos.
     """
     qs = violbr_model().objects.all()
-    # NU_IDADE_N follows the SINAN unit-prefixed encoding: <4000 = under 1 year,
-    # 4000–4017 = 0–17 years. Keep records without a parseable age so the
-    # dashboards still surface them when no demographic filter is applied.
-    return qs.exclude(NU_IDADE_N="")
+    return qs.filter(NU_IDADE_N__gte=IDADE_MIN, NU_IDADE_N__lte=IDADE_MAX)
 
 
 def annotate_ano_efetivo(qs):
@@ -249,7 +259,7 @@ def _filter_age_band(qs, band: str):
     # NU_IDADE_N values are 4-digit strings; for the 4xxx range the last two
     # digits encode the age in years.
     bands = {
-        "00-04": ("4000", "4004"),
+        "00-04": (IDADE_MIN, "4004"),   # inclui menores de 1 ano (1xxx–3xxx)
         "05-09": ("4005", "4009"),
         "10-13": ("4010", "4013"),
         "14-17": ("4014", "4017"),
@@ -331,7 +341,11 @@ def _municipio_label(codigo: str, uf_raw: str = "") -> str:
 
 
 def dashboard_uf_map(filters=None) -> dict[str, Any]:
-    qs = apply_filters(base_queryset(), filters).exclude(SG_UF_OCOR="")
+    base = apply_filters(base_queryset(), filters)
+    # Com NULL no SG_UF_OCOR, ``exclude(SG_UF_OCOR="")`` e ``filter(SG_UF_OCOR="")``
+    # deixavam essas linhas de fora dos dois lados: o mapa somava 122.837 a
+    # menos que o cartão e ``sem_uf`` vinha 0 (relatório 30/11, item 19).
+    qs = base.exclude(SG_UF_OCOR__isnull=True).exclude(SG_UF_OCOR="")
     raw = list(
         qs.values("SG_UF_OCOR")
         .annotate(total=Count("id"), **_violence_count_kwargs())
@@ -349,10 +363,11 @@ def dashboard_uf_map(filters=None) -> dict[str, Any]:
     rows = sorted(merged.values(), key=lambda r: r["total"], reverse=True)
     # Notificações sem UF de ocorrência ficam fora do mapa, mas entram no
     # total geral do card — devolvemos a diferença para o front explicar.
-    sem_uf = apply_filters(base_queryset(), filters).filter(SG_UF_OCOR="").count()
+    total_mapa = sum(r["total"] for r in rows)
+    sem_uf = max(base.count() - total_mapa, 0)
     return {
         "sem_uf": sem_uf,
-        "total_mapa": sum(r["total"] for r in rows),
+        "total_mapa": total_mapa,
         "labels": [r["SG_UF_OCOR"] for r in rows],
         "rows": [_normalize_row(r, key="SG_UF_OCOR", label="uf") for r in rows],
         "datasets": _violence_datasets(rows),
@@ -400,6 +415,21 @@ def dashboard_municipality_ranking(filters=None, limit: int = 25) -> dict[str, A
 # --------------------------------------------------------------------------- #
 
 
+def ultimo_mes_base() -> str | None:
+    """Mês mais recente ('AAAA-MM') de ``DT_NOTIFIC`` em toda a base."""
+    from django.db.models import Max
+
+    def _c():
+        v = (base_queryset().exclude(DT_NOTIFIC__isnull=True)
+             .annotate(_m=Substr(Cast("DT_NOTIFIC", output_field=CharField()), 1, 7))
+             .aggregate(m=Max("_m"))).get("m")
+        return v if v and len(v) == 7 else None
+    if caching_enabled():
+        from painel.services.cache import cached
+        return cached("ultimo_mes", "all", _c)
+    return _c()
+
+
 def dashboard_monthly_series(filters=None) -> dict[str, Any]:
     # DT_NOTIFIC é uma data ISO ('AAAA-MM-DD') tanto na tabela externa
     # sinan.VIOLBR (texto) quanto no SQLite (data armazenada como texto ISO),
@@ -423,8 +453,16 @@ def dashboard_monthly_series(filters=None) -> dict[str, Any]:
     )
     rows = [r for r in qs if r["mes"] and len(r["mes"]) == 7]
     labels = [r["mes"] for r in rows]
+    # O último mês carregado ainda está incompleto no SINAN (ex.: dez/2025 com
+    # 3.559 notificações de violência sexual contra ~7.300/mês): rotula como
+    # preliminar quando é o mês mais recente da base (relatório 30/11, item 21).
+    preliminar = None
+    if labels and labels[-1] == ultimo_mes_base():
+        preliminar = labels[-1]
+        labels = labels[:-1] + [f"{labels[-1]} (preliminar)"]
     return {
         "labels": labels,
+        "mes_preliminar": preliminar,
         "rows": [
             {
                 "mes": r["mes"],
@@ -595,7 +633,7 @@ def dashboard_violence_types(filters=None) -> dict[str, Any]:
 
 
 _AGE_BANDS = (
-    ("00-04", "4000", "4004"),
+    ("00-04", IDADE_MIN, "4004"),   # inclui menores de 1 ano (1xxx–3xxx)
     ("05-09", "4005", "4009"),
     ("10-13", "4010", "4013"),
     ("14-17", "4014", "4017"),
@@ -875,6 +913,7 @@ DASHBOARDS: list[dict[str, Any]] = [
         "key": "monthly_series",
         "title": "Distribuição Mensal",
         "priority": "Alta",
+        "subtitle": "O último mês da série é preliminar: o registro no SINAN ainda está incompleto.",
         "chart": "line",
         "fn": dashboard_monthly_series,
     },

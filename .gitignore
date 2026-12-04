@@ -56,3 +56,5 @@ aurora-docker/
 
 prototype/
 prototype_02/
+# Cache em arquivo das agregações (painel/assistente)
+.cache/

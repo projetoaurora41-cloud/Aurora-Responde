@@ -99,3 +99,87 @@ class NarrativaTests(SimpleTestCase):
     def test_violencia_infantil_nao_vira_filtro(self):
         self.assertEqual(r._detect_violencias("violência infantil em Sergipe"), [])
         self.assertEqual(r._detect_violencias("exploração sexual em Sergipe"), ["exploracao_sexual"])
+
+
+class Relatorio3011JuridicoTests(SimpleTestCase):
+    """Relatório de erros de 30/11/2026 — itens 1, 2, 3 e 6 (lei certa)."""
+    casos = {
+        # item 1: trabalho infantil
+        "qual a pena pra quem comete trabalho infantil": "7º, XXXIII",
+        "Trabalho infantil é crime?": "7º, XXXIII",
+        "Com que idade um adolescente pode trabalhar?": "7º, XXXIII",
+        "O que o ECA diz sobre trabalho infantil?": "7º, XXXIII",
+        # item 2: relação com menor de 14
+        "Transar com menina de 13 anos é crime mesmo se ela quiser?": "217-A",
+        # item 3: envio ao exterior para venda
+        "Levar uma criança para outro país sem autorização para vender é crime?": "149-A",
+        # item 6: mesmas perguntas com outras palavras / sem acento
+        "Qual é a punição para quem coloca adolescente na prostituição?": "244-A",
+        "Exploração sexual de adolescente dá quantos anos de cadeia?": "244-A",
+        "quantos conselheiros tutelares tem em cada conselho e quanto tempo dura o mandato": "132",
+        "o juiz pode tirar de casa o pai que bate no filho?": "130",
+        "Como funciona a escuta de uma criança que foi vítima de violência?": "13.431",
+        "ate quantos anos e crianca no eca": "Art. 2º",
+    }
+
+    def test_rota_e_artigo(self):
+        for q, art in self.casos.items():
+            self.assertEqual(r._route_category(q), "legal", q)
+            achados = leis_corpus.por_tema(q)
+            self.assertTrue(achados, q)
+            self.assertIn(art, achados[0]["artigo"] + achados[0]["fonte"], q)
+
+    def test_idade_para_trabalhar_nao_traz_art2(self):
+        achados = leis_corpus.por_tema("Com que idade um adolescente pode trabalhar?")
+        self.assertEqual(len(achados), 1)
+
+    def test_sem_tema_nao_chuta_artigo(self):
+        from chats.aurora_responde.rag_tools import tool_rag_juridico
+        res = tool_rag_juridico({"query": "O que acontece com quem xinga uma criança na rua?"}, None)
+        self.assertFalse(res.get("trechos"))
+        self.assertIn("Disque 100", res.get("erro", ""))
+
+    def test_lei_citada_ainda_usa_busca(self):
+        self.assertTrue(leis_corpus.cita_norma("O que diz a Lei 14.344/2022?"))
+        self.assertFalse(leis_corpus.cita_norma("Transar com menina de 13 anos é crime?"))
+
+
+class Relatorio3011RotaDadosTests(SimpleTestCase):
+    """Itens 7, 8 e 9: a pergunta de dados chega à consulta certa."""
+
+    def test_capital_sem_preposicao(self):
+        self.assertEqual(r._detect_capital("Quantas notificações de violência tem Salvador?"),
+                         ("Salvador", "BA"))
+
+    def test_ranking_tem_mais(self):
+        self.assertTrue(r._looks_like_ranking_query(
+            "Quais cidades de Pernambuco tem mais notificacoes de violencia sexual?"))
+
+    def test_perfil_meninas_ou_meninos(self):
+        self.assertTrue(r._PERFIL_RE.search(r._norm(
+            "Meninas ou meninos: quem aparece mais nas notificações de violência sexual?")))
+
+    def test_filtrar_painel(self):
+        self.assertIn("Aplicar filtros", r._resposta_fixa(
+            "Como faço para filtrar o painel por estado e por ano?") or "")
+
+    def test_conselho_tutelar_vai_ao_sipia(self):
+        for q in ("Quantos registros do Conselho Tutelar existem na Bahia?",
+                  "O que os conselhos tutelares registraram em 2024?"):
+            self.assertEqual(r._route_category(q), "sipia", q)
+        # Composição do Conselho continua sendo pergunta de lei (ECA art. 132).
+        self.assertEqual(r._route_category("Quantos membros tem o Conselho Tutelar?"), "legal")
+
+    def test_populacao_fora_da_base(self):
+        txt = r._resposta_fixa("Quantos habitantes tem a Bahia?") or ""
+        self.assertIn("não tem dados de população", txt)
+
+    def test_tipo_mais_lugar_e_dado(self):
+        self.assertIsNone(r._route_category("Tráfico de crianças no Rio de Janeiro"))
+        self.assertIsNone(r._route_category("Negligência infantil no Paraná"))
+        self.assertEqual(r._route_category("O que a lei diz sobre tráfico de crianças?"), "legal")
+
+    def test_pergunta_sem_sinal_de_dados(self):
+        self.assertTrue(r._sem_sinal_de_dados("posso falar com alguém?"))
+        self.assertFalse(r._sem_sinal_de_dados("Evolução da violência sexual em Sergipe"))
+        self.assertFalse(r._sem_sinal_de_dados("e em 2023?"))

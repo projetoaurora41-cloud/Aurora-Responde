@@ -53,6 +53,9 @@ _RANKING_HINTS = (
     "mais violenta", "mais violento", "mais perigosa", "mais perigoso",
     "piores cidades", "piores municipios", "top ", "ranking", "que mais",
     "com mais ", "lista das cidades", "cidades com maior",
+    "tem mais", "tiveram mais", "teve mais", "quais cidades", "quais municipios",
+    "quais as cidades", "quais os municipios", "cidades que", "municipios que",
+    "maiores numeros", "lideram",
 )
 
 
@@ -264,7 +267,8 @@ def _detect_capital(user_text: str) -> tuple[str, str] | None:
         return None
     norm = _norm(user_text)
     for nome in sorted(_CAPITAIS, key=len, reverse=True):  # mais longo primeiro
-        if re.search(rf"\b(?:em|no|na|de|do|da|dos|das|para|pra)\s+{re.escape(nome)}\b", norm):
+        if re.search(rf"\b(?:em|no|na|de|do|da|dos|das|para|pra|tem|teve|possui|sobre|"
+                     rf"cidade de|municipio de)\s+{re.escape(nome)}\b", norm):
             return _CAPITAIS[nome]
     return None
 
@@ -385,12 +389,20 @@ _ROUTE_SIPIA_RE = re.compile(
 _ROUTE_SIPIA_INDIC_RE = re.compile(
     r"\bsipia\b|direitos? violad\w*|agente violador|medida de protecao")
 
+# "Quantos registros do Conselho Tutelar...", "O que os conselhos tutelares
+# registraram em 2024?" -> base dos Conselhos (SIPIA-CT), nunca o SINAN.
+_CT_DADOS_RE = re.compile(
+    r"conselhos? tutela\w*.{0,80}(registr|atendiment|atendeu|atenderam|quantos|quantas|"
+    r"dados|numeros|casos|\b20\d{2}\b)|"
+    r"(registr|atendiment|quantos|quantas|dados|numeros).{0,60}conselhos? tutela\w*")
+
 # Pergunta explicitamente SOBRE a lei/norma (não um pedido de estatística).
 _LEGAL_QUESTION_RE = re.compile(
     r"o que diz|qual (a |o )?(lei|artigo|norma|pena|prazo|sancao|medida)|"
     r"quais (os |as )?direitos|segundo (o|a)\b|base legal|previsto em lei|"
     r"prev[eê]\b|\be crime\b|penaliza|define|estabelece|o que e o eca|"
-    r"amparo legal|fundamento legal")
+    r"amparo legal|fundamento legal|punicao|\bpunid|\bcadeia\b|\bprisao\b|"
+    r"anos de (cadeia|prisao|reclusao)|o juiz pode|e permitido|e proibido|pode trabalhar")
 
 # Sinais de que o usuário quer DADOS/ESTATÍSTICA (caminho SINAM), não a norma.
 _DATA_INTENT_RE = re.compile(
@@ -441,9 +453,17 @@ def _route_category(user_text: str) -> str | None:
     #    Ex.: "Quantos membros tem o Conselho Tutelar?" é ECA art. 132, não SIPIA.
     from . import leis_corpus
     if leis_corpus.tem_tema(user_text) and not _STRONG_DATA_RE.search(n):
-        return "legal"
+        # "Tráfico de crianças no Rio de Janeiro", "Negligência infantil no
+        # Paraná": tipo de violência + lugar, sem pergunta sobre a norma, é
+        # pedido de dados.
+        lugar = (_mentioned_ufs(user_text) or _detect_capital(user_text)
+                 or _mentions_national(user_text))
+        if not (lugar and _detect_violencias(user_text)
+                and not _LEGAL_QUESTION_RE.search(n) and not _ROUTE_LEGAL_RE.search(n)):
+            return "legal"
+        return None
     # 1) Indicador do PRÓPRIO SIPIA-CT (mais específico) -> sipia.
-    if _ROUTE_SIPIA_INDIC_RE.search(n):
+    if _ROUTE_SIPIA_INDIC_RE.search(n) or _CT_DADOS_RE.search(n):
         return "sipia"
     # 2) Pergunta sobre o PRÓPRIO produto/metodologia -> product ("de onde vêm
     #    os dados", "como funciona") — antes de wants_data, que casaria "dados".
@@ -619,9 +639,11 @@ _DENUNCIA_RE = re.compile(
     r"para quem (eu )?(ligo|conto)\b")
 
 _COMO_CONSULTAR_RE = re.compile(
-    r"como (eu )?(consulto|consultar|vejo|ver|acesso|acessar|encontro|encontrar|filtro|filtrar|"
+    r"como (eu )?((faco|posso|devo|consigo|da) (para |pra )?)?(consulto|consultar|vejo|ver|"
+    r"acesso|acessar|encontro|encontrar|filtro|filtrar|"
     r"pesquiso|pesquisar|busco|buscar|olho|obtenho|obter|uso|usar)\b.{0,40}"
-    r"(dados|numeros|informac|painel|notificac|estatistic)|"
+    r"(dados|numeros|informac|painel|notificac|estatistic|grafico|mapa)|"
+    r"(filtr\w*|usar|uso|mexer).{0,30}\bpainel\b|\bpainel\b.{0,40}(filtr|por estado|por ano)|"
     r"onde (vejo|encontro|consulto|acho).{0,40}(dados|numeros|notificac|estatistic)")
 
 _MSG_COMO_CONSULTAR = (
@@ -642,10 +664,50 @@ _MSG_COMO_CONSULTAR = (
 )
 
 
+_POPULACAO_RE = re.compile(r"\bhabitantes\b|\bpopulacao\b|\bpopulacional|\bcenso\b")
+
+_MSG_POPULACAO = (
+    "A base do Aurora não tem dados de população. Aqui estão as notificações de "
+    "violência contra crianças e adolescentes (SINAN, da saúde) e os registros dos "
+    "Conselhos Tutelares (SIPIA-CT). Para população, consulte o IBGE "
+    "(ibge.gov.br/cidades-e-estados).\n\n"
+    "Posso mostrar, por exemplo, a evolução das notificações no seu estado ou os "
+    "municípios com mais notificações.")
+
+_MSG_NAO_ENTENDI = (
+    "Não entendi bem a pergunta e prefiro não responder com números que você não "
+    "pediu. Posso ajudar com:\n\n"
+    "- **Dados**: \"Evolução da violência sexual em Sergipe\", \"Cidades com mais "
+    "notificações na Bahia\", \"Perfil das vítimas de violência sexual por sexo\".\n"
+    "- **Lei**: \"O que é estupro de vulnerável?\", \"Qual a pena para exploração "
+    "sexual?\", \"Com que idade um adolescente pode trabalhar?\".\n"
+    "- **Conselho Tutelar**: \"Quais os direitos violados mais registrados no SIPIA "
+    "em São Paulo?\".\n"
+    "- **Denúncia**: o Aurora não recebe denúncias; use o Disque 100 (gratuito, "
+    "anônimo, 24 horas) ou o Conselho Tutelar. Em risco imediato, ligue 190.")
+
+
+def _sem_sinal_de_dados(user_text: str) -> bool:
+    """True quando nada na pergunta indica uma consulta de dados do SINAN.
+
+    Sem este teste, toda pergunta não reconhecida caía no relatório nacional e
+    devolvia a série do Brasil, que ninguém pediu (relatório 30/11, item 6)."""
+    if not user_text:
+        return True
+    n = _norm(user_text)
+    return not (_wants_data(user_text) or _detect_violencias(user_text)
+                or _mentions_national(user_text) or _mentioned_ufs(user_text)
+                or _detect_capital(user_text) or re.search(r"\b20\d{2}\b", n)
+                or _STRONG_DATA_RE.search(n)
+                or re.search(r"violen|abus|maus.?trat|agress|vitima|panorama|situacao", n))
+
+
 def _resposta_fixa(user_text: str) -> str | None:
     if not user_text:
         return None
     n = _norm(user_text)
+    if _POPULACAO_RE.search(n) and not re.search(r"notific|violen|registr|vitima", n):
+        return _MSG_POPULACAO
     if _DENUNCIA_RE.search(n):
         from guardrails.mensagens import MSG_COMO_DENUNCIAR
         return MSG_COMO_DENUNCIAR
@@ -1726,9 +1788,13 @@ def _em_uf(sigla: str | None) -> str:
 
 def _tipo_txt(filtros: dict | None) -> str:
     tipos = [_VIOL_ROTULO[k] for k in _VIOL_ROTULO if (filtros or {}).get(k)]
+    if (filtros or {}).get("menor_de_14"):
+        alvo = "crianças e adolescentes de 0 a 13 anos"
+    else:
+        alvo = "crianças e adolescentes (0 a 17 anos)"
     if not tipos:
-        return "violência contra crianças e adolescentes"
-    return " e ".join(tipos) + " contra crianças e adolescentes"
+        return f"violência contra {alvo}"
+    return " e ".join(tipos) + f" contra {alvo}"
 
 
 def _onde_txt(escopo: str | None, filtros: dict | None = None) -> str:
@@ -1778,6 +1844,11 @@ def _narrativa_relatorio(result: dict) -> str:
                           f"({_br_num(pen['n'])} para {_br_num(a1['n'])}, {_pct(pen['n'], a1['n'])}).")
     if result.get("nota_preliminar"):
         partes.append(result["nota_preliminar"])
+    if filtros.get("menor_de_14"):
+        partes.append("Estupro de vulnerável é crime contra menor de 14 anos (Código "
+                      "Penal, art. 217-A); por isso a contagem usa as notificações de "
+                      "violência sexual com vítima de 0 a 13 anos. O SINAN não faz "
+                      "classificação penal: notificação não equivale a crime comprovado.")
     total = sum(r["n"] for r in por_ano)
     partes.append(f"Total no período: {_br_num(total)} notificações. Os valores são os "
                   f"mesmos do Painel Aurora com o mesmo filtro.")
@@ -1833,6 +1904,11 @@ def _narrativa_sipia(result: dict) -> str:
     uf = result.get("uf")
     onde = _em_uf(uf)
     ano = result.get("ano")
+    if result.get("sem_recorte_anual"):
+        return (f"O {sipia_ct.NOME_SISTEMA} não tem registros separados para {ano}. "
+                + (result.get("aviso_acumulado") or "")
+                + " O SIPIA-CT é a base dos Conselhos Tutelares e é diferente do SINAN "
+                  "(notificações da saúde).")
     quando = f"em {ano}" if ano else "no período disponível"
     total = result.get("soma_registros") or 0
     ind = result.get("indicador")
@@ -1841,9 +1917,11 @@ def _narrativa_sipia(result: dict) -> str:
     dist = result.get("distribuicao") or []
     por = result.get("distribuicao_por")
     if dist and por == "ano":
-        partes.append("Por ano: " + ", ".join(f"{d['valor']}: {_br_num(d['n'])}" for d in dist) + ".")
+        partes.append("Por período: " + ", ".join(f"{d['valor']}: {_br_num(d['n'])}" for d in dist) + ".")
+        if result.get("aviso_acumulado"):
+            partes.append(result["aviso_acumulado"])
         partes.append("Atenção: os anos dependem das extrações carregadas do SIPIA-CT; "
-                      "um ano com valor bem menor pode estar incompleto.")
+                      "o ano corrente ainda está incompleto.")
     elif dist and por == "uf":
         top = dist[:5]
         partes.append("Estados com mais registros: " + ", ".join(
@@ -2004,7 +2082,9 @@ def _limpar_parecer(txt: str) -> str:
 
 _PERFIL_RE = re.compile(
     r"perfil|por sexo|por raca|por cor|raca/cor|raca e cor|meninas e meninos|"
-    r"meninos e meninas|sexo das vitimas|cor das vitimas|raca das vitimas")
+    r"meninos e meninas|meninas ou meninos|meninos ou meninas|sexo das vitimas|"
+    r"cor das vitimas|raca das vitimas|mais meninas|mais meninos|"
+    r"quem (aparece|sofre|e vitima) mais")
 
 
 def chat(messages: Iterable[dict],
@@ -2157,6 +2237,25 @@ def chat(messages: Iterable[dict],
         args = {"uf": (args or {}).get("uf"),
                 "filters_extra": (args or {}).get("filters_extra") or {}}
         name = "perfil_vitimas"
+
+    # "Estupro de vulnerável" é crime contra menor de 14 anos: a contagem usa
+    # violência sexual com vítima de 0 a 13 anos (e não todas as idades).
+    if (name in _REPORT_TOOLS or name == "perfil_vitimas") and re.search(
+            r"estupro de vulneravel|menor(es)? de (14|quatorze|catorze)", _norm(violencia_text)):
+        fx = dict((args or {}).get("filters_extra") or {})
+        fx["violencia_sexual"] = True
+        fx["menor_de_14"] = True
+        args = {**(args or {}), "filters_extra": fx}
+
+    # Pergunta sem nenhum sinal de consulta de dados (nem tipo, nem lugar, nem
+    # ano): em vez de devolver a série nacional que não foi pedida, diz que não
+    # entendeu e sugere exemplos.
+    if (route_cat is None and name == "relatorio_brasil"
+            and not ((args or {}).get("filters_extra"))
+            and _sem_sinal_de_dados(latest_user)
+            and _sem_sinal_de_dados(violencia_text)):
+        return RoteadorResult(final_text=_MSG_NAO_ENTENDI, tool_events=[],
+                              elapsed_seconds=0.0, rounds=0, raw_messages=convo)
 
     # Filtro de ANO (o roteador determinístico extrai do texto — antes isso
     # vinha do Qwen escolhendo os args). Só nas tools que leem filters_extra.

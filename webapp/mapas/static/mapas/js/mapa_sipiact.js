@@ -139,7 +139,12 @@
     indSel.innerHTML = (filtros.indicadores || []).map(i => `<option value="${i}">${i}</option>`).join("");
     const anoSel = document.getElementById("f_ano");
     anoSel.innerHTML = '<option value="">Todos os anos</option>' +
-      (filtros.anos || []).map(a => `<option value="${a}">${a}</option>`).join("");
+      (filtros.anos || []).map(a => {
+        // A carga mais antiga do SIPIA-CT é um bloco único de out/2009 a
+        // dez/2022, gravado com ano = 2009 (não é o ano de 2009 isolado).
+        const rot = String(a) === "2009" ? "2009–2022 (acumulado)" : a;
+        return `<option value="${a}">${rot}</option>`;
+      }).join("");
 
     setProgress(35, "Inicializando mapa…");
     if (typeof L === "undefined") { showError("Leaflet não carregou."); return; }

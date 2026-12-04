@@ -136,6 +136,19 @@ FONTE = "SIPIA-CT (Conselho Tutelar)"
 _DIM_TOTAL = os.getenv("SIPIA_CT_DIM_TOTAL", "Sexo")
 
 
+# A extração mais antiga do SIPIA-CT cobre 01/10/2009 a 31/12/2022 num ÚNICO
+# arquivo por indicador (SIPIA-CT/2009-2022/*.csv), carregado com ano = 2009.
+# Não há divisão por ano nesse período: os 1.036.641 registros de "2009" são o
+# acumulado de 13 anos, não um ano anômalo (relatório 30/11, item 12).
+ANO_ACUMULADO = int(os.getenv("SIPIA_CT_ANO_ACUMULADO", "2009"))
+ANO_ACUMULADO_FIM = int(os.getenv("SIPIA_CT_ANO_ACUMULADO_FIM", "2022"))
+ROTULO_ACUMULADO = f"{ANO_ACUMULADO}–{ANO_ACUMULADO_FIM} (acumulado)"
+AVISO_ACUMULADO = (
+    f"Os registros de out/{ANO_ACUMULADO} a dez/{ANO_ACUMULADO_FIM} vieram do SIPIA-CT "
+    f"num único bloco, sem divisão por ano; por isso aparecem como "
+    f"\"{ROTULO_ACUMULADO}\". A série ano a ano começa em {ANO_ACUMULADO_FIM + 1}.")
+
+
 def consultar(filtros: dict, group_by: str | None = None, top: int = 15) -> dict:
     """Total de registros do SIPIA-CT + distribuição.
 
@@ -161,6 +174,17 @@ def consultar(filtros: dict, group_by: str | None = None, top: int = 15) -> dict
         if k.split("__")[0] == "indicador":
             indicador = str(filtros.pop(k))
     dim = indicador or _DIM_TOTAL
+
+    # Ano dentro do bloco acumulado (2010–2022) não existe isoladamente na base.
+    try:
+        ano_pedido = int(filtros.get("ano")) if filtros.get("ano") not in (None, "") else None
+    except (TypeError, ValueError):
+        ano_pedido = None
+    if ano_pedido and ANO_ACUMULADO <= ano_pedido <= ANO_ACUMULADO_FIM:
+        return {"disponivel": True, "fonte": FONTE, "sistema": NOME_SISTEMA,
+                "uf": str(filtros.get("uf") or "").upper() or None, "ano": ano_pedido,
+                "indicador": indicador, "soma_registros": None,
+                "sem_recorte_anual": True, "aviso_acumulado": AVISO_ACUMULADO}
 
     where, params, descr = _build_where(filtros, cols)
     extra, extra_p = [], []
@@ -235,6 +259,10 @@ def consultar(filtros: dict, group_by: str | None = None, top: int = 15) -> dict
                 dist[valor] = dist.get(valor, 0) + int(r[1] or 0)
             if gb == "ano":
                 ordenado = sorted(dist.items(), key=lambda kv: str(kv[0]))
+                if any(str(v) == str(ANO_ACUMULADO) for v, _n in ordenado):
+                    ordenado = [(ROTULO_ACUMULADO if str(v) == str(ANO_ACUMULADO) else v, n)
+                                for v, n in ordenado]
+                    out["aviso_acumulado"] = AVISO_ACUMULADO
             else:
                 ordenado = sorted(dist.items(), key=lambda kv: -kv[1])[:int(top)]
             out["distribuicao_por"] = gb

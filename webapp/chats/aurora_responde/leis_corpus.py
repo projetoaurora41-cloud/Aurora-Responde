@@ -37,6 +37,7 @@ LEIS: list[dict[str, str]] = [
             "e do adolescente."
         ),
         "fonte": "Constituição Federal de 1988, art. 227",
+        "chaves": r"art\.? ?227|absoluta prioridade|constituicao.{0,40}(crianca|adolescente)",
     },
     {
         "id": "cp_art136_maus_tratos",
@@ -70,7 +71,13 @@ LEIS: list[dict[str, str]] = [
             "são registros do sistema de saúde, sem classificação penal."
         ),
         "fonte": "Código Penal, art. 217-A (Lei 15.280/2025)",
-        "chaves": r"estupro de vulneravel|217-a|estupro.{0,40}(crianca|menor de 14|adolescente)",
+        "chaves": r"estupro de vulneravel|217-a|estupro.{0,40}(crianca|menor de 14|adolescente)|"
+                  r"(transar|transa|sexo|relacao sexual|relacoes sexuais|conjuncao carnal|ato libidinoso|"
+                  r"namorar|abusar)\w*.{0,60}(menor de (14|catorze|quatorze)|\b([1-9]|1[0-3]) anos)|"
+                  r"(transar|conjuncao carnal|ato libidinoso|relacao sexual)\w*.{0,40}crianca|"
+                  r"(menina|menino|garota|garoto|crianca|adolescente)s?.{0,20}\b([1-9]|1[0-3]) anos.{0,80}"
+                  r"(transar|transa|sexo|relac|crime|quiser|consent|namor)|"
+                  r"consentimento.{0,60}(menor de 14|crianca|\b([1-9]|1[0-3]) anos)",
     },
     {
         "id": "cp_arts218",
@@ -86,6 +93,7 @@ LEIS: list[dict[str, str]] = [
             "sexual criança, adolescente ou vulnerável."
         ),
         "fonte": "Código Penal, arts. 218, 218-A, 218-B",
+        "chaves": r"corrupcao de menores|\b218(-a|-b)?\b|lascivia",
     },
     {
         "id": "cp_art146a_bullying",
@@ -119,6 +127,7 @@ LEIS: list[dict[str, str]] = [
             "autoridade competente caso de maus-tratos é infração administrativa."
         ),
         "fonte": "Lei 8.069/1990 (ECA), arts. 5º, 13, 70, 245",
+        "chaves": r"protecao integral|o que e o eca|direitos.{0,60}(segundo o|no|pelo) (eca|estatuto)|o que diz o eca\??$|estatuto da crianca e do adolescente\??$",
     },
     {
         "id": "lei_henry_borel_14344",
@@ -149,6 +158,7 @@ LEIS: list[dict[str, str]] = [
             "quatro formas de violência: física, psicológica, sexual e institucional."
         ),
         "fonte": "Lei 13.431/2017 (Escuta Protegida)",
+        "chaves": r"sistema de garantia de direitos",
     },
     {
         "id": "lei_menino_bernardo_13010",
@@ -182,6 +192,7 @@ LEIS: list[dict[str, str]] = [
             "planalto.gov.br/ccivil_03/_ato2023-2026/2024/lei/l14811.htm"
         ),
         "fonte": "Lei 14.811/2024",
+        "chaves": r"14\.?811|violencia (nas|na) escola|eca digital",
     },
     {
         "id": "lei_15487_2026",
@@ -202,6 +213,36 @@ LEIS: list[dict[str, str]] = [
         "chaves": r"15\.?487|deepfake|inteligencia artificial.{0,40}(sexual|crianca)",
     },
     {
+        "id": "trabalho_infantil",
+        "lei": "Constituição Federal, ECA (Lei 8.069/1990) e Código Penal",
+        "artigo": "Trabalho infantil — CF, art. 7º, XXXIII; ECA, arts. 60 a 69",
+        "texto": (
+            "Não existe no Brasil um crime chamado \"trabalho infantil\": a regra é "
+            "uma PROIBIÇÃO. Constituição Federal, art. 7º, XXXIII: é proibido o "
+            "trabalho noturno, perigoso ou insalubre a menores de 18 anos e qualquer "
+            "trabalho a menores de 16 anos, salvo na condição de APRENDIZ, a partir "
+            "de 14 anos. ECA, art. 60: é proibido qualquer trabalho a menores de 14 "
+            "anos, salvo na condição de aprendiz (o limite geral hoje é o da "
+            "Constituição, 16 anos). ECA, art. 67: ao adolescente empregado ou "
+            "aprendiz é vedado o trabalho noturno (das 22h às 5h), perigoso, "
+            "insalubre ou penoso, em locais prejudiciais à sua formação e ao seu "
+            "desenvolvimento físico, psíquico, moral e social, ou em horários e "
+            "locais que não permitam a frequência à escola. Conforme a conduta, "
+            "pode haver CRIME: maus-tratos (Código Penal, art. 136, que inclui "
+            "\"sujeitando-a a trabalho excessivo ou inadequado\") ou redução a "
+            "condição análoga à de escravo (Código Penal, art. 149: reclusão de 2 "
+            "a 8 anos e multa, aumentada de metade quando a vítima é criança ou "
+            "adolescente). Denúncias: Disque 100, Conselho Tutelar ou Ministério "
+            "Público do Trabalho."
+        ),
+        "fonte": "CF, art. 7º, XXXIII; ECA, arts. 60 e 67; Código Penal, arts. 136 e 149",
+        "chaves": r"trabalho infantil|trabalh\w*.{0,40}(crianca|adolescente|menor|infantil)|"
+                  r"(crianca|adolescente|menor|menina|menino)s?.{0,40}(trabalh|emprego|aprendiz)|"
+                  r"(com que|a partir de que|qual a|com quantos anos|a partir de quantos anos)"
+                  r".{0,20}idade.{0,60}trabalh|(com|a partir de) quantos anos.{0,40}trabalh|"
+                  r"\baprendiz|condicao analoga|trabalho escravo|\bart\.? ?(6[0-9]|149)(?![-\w])",
+    },
+    {
         "id": "eca_art2_idade",
         "lei": "Estatuto da Criança e do Adolescente (Lei 8.069/1990)",
         "artigo": "Art. 2º — Quem é criança e quem é adolescente",
@@ -214,7 +255,10 @@ LEIS: list[dict[str, str]] = [
         "fonte": "ECA, art. 2º",
         "chaves": r"(ate que|qual a|com que|a partir de que) idade|idade.{0,40}(crianca|adolescente)|"
                   r"(considerad[oa]|e considerad[oa]|definicao de) (crianca|adolescente)|quem e crianca|"
-                  r"diferenca entre crianca e adolescente|\bart\.? ?2\b.{0,10}eca",
+                  r"diferenca entre crianca e adolescente|\bart\.? ?2\b.{0,10}eca|"
+                  r"(ate|com|a partir de) quantos anos.{0,30}(crianca|adolescente)|"
+                  r"quantos anos.{0,20}(e|eh|sao|deixa de ser|considerad\w*) (crianca|adolescente)",
+        "exclui": r"trabalh",
     },
     {
         "id": "eca_art132_conselho_tutelar",
@@ -232,7 +276,9 @@ LEIS: list[dict[str, str]] = [
         "fonte": "ECA, arts. 131, 132 e 136",
         "chaves": r"conselho tutelar.{0,80}(membros|conselheir|mandato|composi|quantas pessoas|eleit|escolh|o que e|o que faz|atribui|funcao)|"
                   r"(membros|conselheiros|mandato|composicao|atribuicoes).{0,60}conselho tutelar|"
-                  r"o que (e|faz) (o )?conselho tutelar|art\.? ?132",
+                  r"o que (e|faz) (o )?conselho tutelar|art\.? ?132|"
+                  r"conselheir[oa]s? tutela\w*.{0,80}(quantos|mandato|eleit|escolh|tempo)|"
+                  r"(quantos|mandato).{0,60}conselheir|mandato.{0,40}conselh|conselh\w*.{0,80}mandato",
     },
     {
         "id": "eca_art244a_exploracao_sexual",
@@ -253,7 +299,10 @@ LEIS: list[dict[str, str]] = [
         "fonte": "ECA, art. 244-A (Lei 15.487/2026); Código Penal, art. 218-B",
         "chaves": r"exploracao sexual.{0,80}(pena|crime|lei|eca|artigo|punid|preve)|"
                   r"(pena|crime|lei|eca|artigo|punid|preve).{0,80}exploracao sexual|"
-                  r"prostituicao infantil|prostituicao de (criancas|adolescentes|menores)|244-a",
+                  r"prostituicao infantil|prostituicao de (criancas|adolescentes|menores)|244-a|"
+                  r"(crianca|adolescente|menor|menina|menino)s?.{0,40}prostitui|prostitui\w*.{0,40}(crianca|adolescente|menor|menina|menino)|"
+                  r"exploracao sexual.{0,80}(punicao|cadeia|prisao|condena|anos de|quantos anos)|"
+                  r"(punicao|cadeia|prisao|condena\w*|quantos anos).{0,80}exploracao sexual",
     },
     {
         "id": "trafico_criancas",
@@ -275,7 +324,11 @@ LEIS: list[dict[str, str]] = [
         "fonte": "Código Penal, art. 149-A (Lei 13.344/2016); ECA, art. 239",
         "chaves": r"trafico (de )?(criancas|crianca|pessoas|menores|adolescentes|humano|infantil)|"
                   r"\btrafico\b.{0,60}(lei|pena|crime|diz|preve)|(lei|pena|crime).{0,60}\btrafico\b|"
-                  r"149-a|13\.?344|envio de crianca.{0,20}exterior|art\.? ?239",
+                  r"149-a|13\.?344|envio de crianca.{0,20}exterior|art\.? ?239|"
+                  r"(levar|leva|enviar|mandar|tirar|transportar|sair|viajar)\w*.{0,60}"
+                  r"(outro pais|outros paises|exterior|fora do (pais|brasil))|"
+                  r"(vender|vende|venda|comprar|compra)\w*.{0,30}(crianca|bebe|adolescente|menor|filho|filha)|"
+                  r"(crianca|bebe|adolescente|menor)s?.{0,40}(vender|venda|vendid)|adocao ilegal",
     },
     {
         "id": "eca_negligencia",
@@ -313,7 +366,10 @@ LEIS: list[dict[str, str]] = [
             "escola, tratamento de saúde e acolhimento)."
         ),
         "fonte": "ECA, arts. 101 e 130",
-        "chaves": r"afastamento do agressor|afastar o agressor|agressor.{0,40}(sair|retirad|afastad).{0,20}(casa|lar|moradia)|art\.? ?130",
+        "chaves": r"afastamento do agressor|afastar o agressor|agressor.{0,40}(sair|retirad|afastad).{0,20}(casa|lar|moradia)|art\.? ?130|"
+                  r"(tirar|afastar|retirar|remover|expulsar|botar)\w*.{0,15}(de casa|do lar|da casa|da moradia).{0,60}(pai|mae|padrasto|madrasta|agressor|bate|agride|abusa)|"
+                  r"(tirar|afastar|retirar|remover|expulsar)\w* (o |a )?(pai|mae|padrasto|madrasta|agressor).{0,40}(de casa|do lar|da casa)|"
+                  r"juiz.{0,40}(tirar|afastar|retirar).{0,40}(pai|mae|padrasto|agressor|casa)",
     },
     {
         "id": "eca_comunicacao_obrigatoria",
@@ -354,7 +410,8 @@ LEIS: list[dict[str, str]] = [
             "prova. Os dois buscam evitar a revitimização."
         ),
         "fonte": "Lei 13.431/2017, arts. 7º e 8º",
-        "chaves": r"escuta especializada|depoimento especial|escuta protegida|13\.?431|revitimiza",
+        "chaves": r"escuta especializada|depoimento especial|escuta protegida|13\.?431|revitimiza|"
+                  r"\bescuta\b.{0,60}(crianca|adolescente|vitima)|(ouvir|ouve|ouvida|depoimento|depor|depoe)\w*.{0,40}(crianca|adolescente|vitima)",
     },
     {
         "id": "eca_240_241d_fotos",
@@ -392,6 +449,7 @@ LEIS: list[dict[str, str]] = [
             "Leis 14.811/2024 e 15.487/2026."
         ),
         "fonte": "Orientação (CP art. 136; ECA arts. 13/70/245; Leis 14.811/2024 e 15.487/2026)",
+        "chaves": r"boletim de ocorrencia|\bb\.?o\b|delegacia eletronica|registrar ocorrencia",
     },
 ]
 
@@ -473,7 +531,8 @@ def buscar(query: str, limit: int = 5) -> list[dict[str, str]]:
     return saida
 
 
-_CHAVES = [(e, re.compile(e["chaves"])) for e in LEIS if e.get("chaves")]
+_CHAVES = [(e, re.compile(e["chaves"]), re.compile(e["exclui"]) if e.get("exclui") else None)
+           for e in LEIS if e.get("chaves")]
 
 
 def por_tema(pergunta: str, limit: int = 2) -> list[dict[str, str]]:
@@ -485,7 +544,9 @@ def por_tema(pergunta: str, limit: int = 2) -> list[dict[str, str]]:
     """
     n = _norm(pergunta)
     achados: list[tuple[int, dict[str, str]]] = []
-    for e, rx in _CHAVES:
+    for e, rx, rx_exclui in _CHAVES:
+        if rx_exclui is not None and rx_exclui.search(n):
+            continue
         m = rx.search(n)
         if m:
             achados.append((m.start(), e))
@@ -495,6 +556,27 @@ def por_tema(pergunta: str, limit: int = 2) -> list[dict[str, str]]:
         saida.append({"ref": f"L{i}", "lei": e["lei"], "artigo": e["artigo"],
                       "texto": e["texto"], "fonte": e["fonte"]})
     return saida
+
+
+_CITA_NORMA_RE = re.compile(
+    r"\blei\s*(n\.?|no|numero)?\s*\d|\d{1,2}\.\d{3}\b|\bart\.?\s*\d|\bartigo\s*\d|"
+    r"\b\d{2,3}-[a-z]\b|sumula|henry borel|menino bernardo|maria da penha")
+
+
+def cita_norma(pergunta: str) -> bool:
+    """True quando a pergunta cita uma lei/artigo pelo número ou pelo nome."""
+    return bool(_CITA_NORMA_RE.search(_norm(pergunta)))
+
+
+MSG_SEM_TEMA = (
+    "Não encontrei na base jurídica do Aurora um trecho de lei sobre esse tema, "
+    "então prefiro não arriscar uma resposta.\n\n"
+    "Você pode perguntar, por exemplo: \"O que é estupro de vulnerável?\", "
+    "\"Qual a pena para exploração sexual de criança ou adolescente?\", "
+    "\"Com que idade um adolescente pode trabalhar?\" ou \"Professor é obrigado "
+    "a comunicar suspeita de abuso?\". Para denunciar, ligue para o Disque 100 "
+    "(gratuito, anônimo, 24 horas) ou procure o Conselho Tutelar; em risco "
+    "imediato, ligue 190.")
 
 
 def tem_tema(pergunta: str) -> bool:

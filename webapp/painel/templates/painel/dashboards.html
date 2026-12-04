@@ -9,6 +9,15 @@
   </div>
 </div>
 
+<div class="container mt-3">
+  <p class="painel-fonte mb-0" style="font-size: 13px; color: #4a5768;">
+    <strong>Fonte:</strong> {{ fonte_dados }}.
+    Vítimas de 0 a 17 anos (inclui menores de 1 ano), por local de ocorrência.
+    {% if data_extracao %}<strong>Extração dos dados:</strong> {{ data_extracao }}.{% endif %}
+    Os números são notificações dos serviços de saúde, não casos confirmados; o último mês da série é preliminar.
+  </p>
+</div>
+
 <div class="container my-4">
   {% if not has_data %}
     <div class="alert alert-warning">
