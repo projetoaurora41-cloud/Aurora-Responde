@@ -75,6 +75,7 @@
        href="{% url 'distribuicao_geografica' %}?fonte=sinan">SINAN</a>
     <a class="geo-tab{% if fonte == 'sipia-ct' %} active{% endif %}"
        href="{% url 'distribuicao_geografica' %}?fonte=sipia-ct">SIPIA-CT</a>
+    <a class="geo-tab" href="{% url 'mapa_calor' %}">Mapa de calor</a>
   </nav>
 
   {% if fonte == 'sinan' %}

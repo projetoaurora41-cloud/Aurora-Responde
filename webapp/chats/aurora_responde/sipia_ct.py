@@ -294,3 +294,48 @@ def _norm_txt(s: str) -> str:
     import unicodedata
     s = unicodedata.normalize("NFKD", str(s or ""))
     return "".join(c for c in s if not unicodedata.combining(c)).strip().lower()
+
+
+def por_uf_ano() -> dict:
+    """Registros do SIPIA-CT por UF e por ano (universo = dimensão ``Sexo``).
+
+    Mesmo critério de :func:`consultar`: uma única dimensão para não contar o
+    mesmo registro várias vezes e sem as linhas de "Total". O ano
+    ``ANO_ACUMULADO`` (2009) é o bloco out/2009–dez/2022.
+    Devolve ``{"disponivel": bool, "anos": [...], "linhas": {"SE": {"2023": n}}}``.
+    """
+    tbl = table_name()
+    if not tbl or not table_exists():
+        return {"disponivel": False, "anos": [], "linhas": {},
+                "mensagem": "A base do SIPIA-CT não está disponível nesta instalação."}
+    cols = allowed_columns()
+    if not {"uf", "ano"} <= cols:
+        return {"disponivel": False, "anos": [], "linhas": {},
+                "mensagem": "A base do SIPIA-CT não tem as colunas de UF e ano."}
+    cond, params = [f"upper({_ident('uf')}) IN ({', '.join(['%s'] * len(_UFS))})"], list(_UFS)
+    if "indicador" in cols:
+        cond.append(f"{_ident('indicador')} ILIKE %s")
+        params.append(_DIM_TOTAL)
+    if "categoria" in cols and os.getenv("SIPIA_CT_EXCLUDE_TOTAL", "1") == "1":
+        catq = _ident("categoria")
+        cond.append(f"({catq} NOT ILIKE %s AND {catq} NOT ILIKE %s)")
+        params += ["Total", "coluna%"]
+    sql = (f"SELECT upper({_ident('uf')}), {_ident('ano')}, COALESCE({_agg_expr()}, 0) "
+           f"FROM {_ident_table(tbl)} WHERE {' AND '.join(cond)} GROUP BY 1, 2")
+    try:
+        rows = _run(sql, params)
+    except Exception:  # noqa: BLE001
+        return {"disponivel": False, "anos": [], "linhas": {},
+                "mensagem": "Não consegui consultar o SIPIA-CT agora."}
+    linhas: dict[str, dict[str, int]] = {}
+    anos: set[str] = set()
+    for uf, ano, n in rows:
+        try:
+            a = str(int(ano))
+        except (TypeError, ValueError):
+            continue
+        anos.add(a)
+        linha = linhas.setdefault(str(uf), {})
+        linha[a] = linha.get(a, 0) + int(n or 0)
+    return {"disponivel": True, "anos": sorted(anos), "linhas": linhas,
+            "ano_acumulado": str(ANO_ACUMULADO), "rotulo_acumulado": ROTULO_ACUMULADO}

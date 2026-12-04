@@ -70,6 +70,7 @@ class Command(BaseCommand):
         passo("cartões", lambda: agg_cache.cached(
             "kpis_v2", {}, lambda: analytics.overview_kpis({})))
         passo("período", lambda: analytics.period_label({}))
+        passo("mapa de calor (SINAN e SIPIA-CT)", lambda: views.mapa_calor_data(rf.get("/")))
         for d in analytics.DASHBOARDS:
             passo(f"gráfico {d['key']}", lambda k=d["key"]: views.dashboard_data(rf.get("/"), k))
 

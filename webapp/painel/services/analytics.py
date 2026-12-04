@@ -971,6 +971,37 @@ DASHBOARDS: list[dict[str, Any]] = [
 ]
 
 
+# --------------------------------------------------------------------------- #
+# Mapa de calor — totais por UF e matriz UF × ano (SINAN)                      #
+# --------------------------------------------------------------------------- #
+
+
+def heatmap_sinan_uf_ano() -> dict[str, Any]:
+    """Notificações (0–17 anos) por UF de ocorrência e por ano efetivo.
+
+    Devolve ``{"anos": [...], "linhas": {"SE": {"2020": n, ...}, ...}}``. Linhas
+    sem UF ou com código de UF desconhecido ficam fora (como no mapa por UF).
+    """
+    qs = (
+        annotate_ano_efetivo(base_queryset())
+        .exclude(SG_UF_OCOR__isnull=True).exclude(SG_UF_OCOR="")
+        .exclude(_ano_efetivo="")
+        .values("SG_UF_OCOR", "_ano_efetivo")
+        .annotate(n=Count("id"))
+    )
+    linhas: dict[str, dict[str, int]] = {}
+    anos: set[str] = set()
+    for r in qs:
+        sigla = municipios_lookup.uf_sigla(r["SG_UF_OCOR"])
+        ano = str(r["_ano_efetivo"] or "").strip()
+        if not sigla or not ano.isdigit():
+            continue
+        anos.add(ano)
+        linha = linhas.setdefault(sigla, {})
+        linha[ano] = linha.get(ano, 0) + int(r["n"] or 0)
+    return {"anos": sorted(anos), "linhas": linhas}
+
+
 def get_dashboard(key: str) -> dict[str, Any] | None:
     for d in DASHBOARDS:
         if d["key"] == key:

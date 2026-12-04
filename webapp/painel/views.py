@@ -231,3 +231,37 @@ def dashboard_data(request, key: str):
     if dash.get("subtitle"):
         response["subtitle"] = dash["subtitle"]
     return JsonResponse(response)
+
+
+# --------------------------------------------------------------------------- #
+# Mapa de calor — SINAN e SIPIA-CT lado a lado                                 #
+# --------------------------------------------------------------------------- #
+
+
+@require_GET
+def mapa_calor(request):
+    return render(request, "painel/mapa_calor.html", {
+        "fonte_dados": settings.AURORA_FONTE_DADOS,
+        "data_extracao": settings.AURORA_DATA_EXTRACAO,
+    })
+
+
+@require_GET
+def mapa_calor_data(request):
+    """UF × ano das duas fontes. O filtro de ano é aplicado no navegador."""
+    from chats.aurora_responde import sipia_ct
+
+    def _sinan():
+        return analytics.heatmap_sinan_uf_ano()
+
+    def _sipia():
+        return sipia_ct.por_uf_ano()
+
+    sinan = (agg_cache.cached("calor_sinan", "all", _sinan)
+             if analytics.caching_enabled() else _sinan())
+    sipia = agg_cache.cached("calor_sipia", "all", _sipia) if sipia_ct.table_exists() else _sipia()
+    return JsonResponse({
+        "sinan": sinan,
+        "sipia": sipia,
+        "periodo_sinan": analytics.period_label({}),
+    })

@@ -206,3 +206,17 @@ class Recorte0a17Tests(TestCase):
         m = analytics.dashboard_uf_map({})
         self.assertEqual(m["total_mapa"] + m["sem_uf"], analytics.overview_kpis({})["total"])
         self.assertEqual(m["sem_uf"], 1)
+
+
+@override_settings(AURORA_RATE_LIMIT_ENABLED=False)
+class MapaCalorTests(TestCase):
+    def setUp(self):
+        _nova(SG_UF_OCOR="28", DT_NOTIFIC=date(2023, 5, 1), NU_ANO="2023")
+        _nova(SG_UF_OCOR="SE", DT_NOTIFIC=date(2024, 5, 1))
+        _nova(SG_UF_OCOR="BA", DT_NOTIFIC=date(2024, 5, 1), NU_IDADE_N="4040")  # adulto: fora
+
+    def test_pagina_e_api(self):
+        self.assertEqual(self.client.get(reverse("mapa_calor")).status_code, 200)
+        data = self.client.get(reverse("mapa_calor_data")).json()
+        self.assertEqual(data["sinan"]["linhas"], {"SE": {"2023": 1, "2024": 1}})
+        self.assertIn("disponivel", data["sipia"])

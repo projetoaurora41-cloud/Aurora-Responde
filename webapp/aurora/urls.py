@@ -19,6 +19,8 @@ urlpatterns = [
     path("ajuda/", RedirectView.as_view(pattern_name="perguntas_frequentes", permanent=True)),
     path("aurora/", painel_views.dashboards, name="dashboards"),
     path("aurora/distribuicao-geografica/", painel_views.distribuicao_geografica, name="distribuicao_geografica"),
+    path("aurora/mapa-de-calor/", painel_views.mapa_calor, name="mapa_calor"),
+    path("aurora/api/mapa-calor/", painel_views.mapa_calor_data, name="mapa_calor_data"),
     path("aurora/api/filters/", painel_views.filter_options, name="filter_options"),
     path("aurora/api/dashboard/<str:key>/", painel_views.dashboard_data, name="dashboard_data"),
     path("aurora/api/mapa/municipios/<str:uf>/", painel_views.map_municipalities, name="map_municipalities"),

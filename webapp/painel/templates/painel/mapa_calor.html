@@ -1,0 +1,125 @@
+{% extends 'painel/base.html' %}
+{% load static %}
+
+{% block title %}Mapa de calor — SINAN e SIPIA-CT — Aurora{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+      crossorigin="" />
+<script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+        crossorigin=""></script>
+<style>
+  .calor-toolbar { display: flex; flex-wrap: wrap; gap: 1rem 1.5rem; align-items: end; }
+  .calor-toolbar .form-select { min-width: 220px; }
+  .calor-maps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+  @media (max-width: 991px) { .calor-maps { grid-template-columns: 1fr; } }
+  .calor-card { border: 1px solid var(--gov-border); border-radius: .5rem; background: #fff; overflow: hidden; }
+  .calor-card-head { padding: .75rem 1rem; border-bottom: 1px solid var(--gov-border); }
+  .calor-card-head h2 { margin: 0; font-size: 1rem; font-weight: 700; color: var(--gov-blue-dark, #071d41); }
+  .calor-card-head p { margin: .25rem 0 0; font-size: .8rem; color: var(--gov-muted, #555); }
+  .calor-map { height: 460px; background: #eef2f7; position: relative; }
+  .calor-status { padding: .5rem 1rem; font-size: .8rem; color: var(--gov-muted, #555); border-top: 1px solid var(--gov-border); min-height: 2.2rem; }
+  .map-info, .map-legend {
+    padding: 8px 12px; font: 12.5px/1.4 system-ui, sans-serif;
+    background: rgba(255,255,255,.95); box-shadow: 0 0 12px rgba(0,0,0,.15); border-radius: 6px;
+  }
+  .map-info { max-width: 230px; }
+  .map-info h6 { margin: 0 0 4px; font-size: .85rem; color: #7c2d12; }
+  .map-info .v { font-size: 1.05rem; font-weight: 700; }
+  .map-legend i { display: inline-block; width: 18px; height: 12px; margin-right: 6px; vertical-align: middle; }
+  .calor-vazio {
+    position: absolute; inset: 0; z-index: 500; display: flex; align-items: center; justify-content: center;
+    text-align: center; padding: 2rem; background: rgba(255,255,255,.88); color: #475569; font-size: .9rem;
+  }
+  .calor-grids { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+  @media (max-width: 991px) { .calor-grids { grid-template-columns: 1fr; } }
+  .calor-grid-wrap { overflow-x: auto; max-height: 780px; }
+  table.calor-grid { border-collapse: separate; border-spacing: 2px; font-size: .78rem; width: 100%; }
+  table.calor-grid th { position: sticky; top: 0; background: #fff; font-weight: 700; text-align: center; padding: 4px 6px; z-index: 1; }
+  table.calor-grid th.uf, table.calor-grid td.uf { text-align: left; position: sticky; left: 0; background: #fff; font-weight: 600; }
+  table.calor-grid td.c { text-align: right; padding: 4px 6px; border-radius: 3px; font-variant-numeric: tabular-nums; min-width: 64px; }
+  table.calor-grid td.sel, table.calor-grid th.sel { outline: 2px solid #1351b4; outline-offset: -2px; }
+  .calor-nota { font-size: .8rem; color: var(--gov-muted, #555); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-title-band">
+  <div class="page-title-band-inner">
+    <h1>Mapa de calor — SINAN e SIPIA-CT</h1>
+  </div>
+</div>
+
+<div class="container my-4">
+  <nav class="geo-tabs" aria-label="Fontes de dados">
+    <a class="geo-tab" href="{% url 'distribuicao_geografica' %}?fonte=brasil">Brasil</a>
+    <a class="geo-tab" href="{% url 'distribuicao_geografica' %}?fonte=sinan">SINAN</a>
+    <a class="geo-tab" href="{% url 'distribuicao_geografica' %}?fonte=sipia-ct">SIPIA-CT</a>
+    <a class="geo-tab active" aria-current="page" href="{% url 'mapa_calor' %}">Mapa de calor</a>
+  </nav>
+
+  <p class="calor-nota mb-3">
+    À esquerda, as <strong>notificações do SINAN</strong> (serviços de saúde; vítimas de 0 a 17 anos, por UF de ocorrência).
+    À direita, os <strong>registros do SIPIA-CT</strong> (Conselhos Tutelares). São fontes diferentes, com regras de registro
+    diferentes: os números <strong>não se somam nem se substituem</strong>. Para comparar estados entre as duas fontes,
+    use a participação de cada UF no total nacional.
+  </p>
+
+  <form class="calor-toolbar mb-3" onsubmit="return false">
+    <div>
+      <label class="form-label small mb-1" for="c_ano">Ano</label>
+      <select class="form-select form-select-sm" id="c_ano"><option value="">Todos os anos</option></select>
+    </div>
+    <div>
+      <label class="form-label small mb-1" for="c_metrica">Medida</label>
+      <select class="form-select form-select-sm" id="c_metrica">
+        <option value="pct">Participação no total nacional (%)</option>
+        <option value="abs">Números absolutos</option>
+      </select>
+    </div>
+    <p class="calor-nota mb-1" id="c_periodo" aria-live="polite"></p>
+  </form>
+
+  <div class="calor-maps mb-4">
+    <section class="calor-card" aria-labelledby="t-sinan">
+      <header class="calor-card-head">
+        <h2 id="t-sinan">SINAN — notificações (0 a 17 anos)</h2>
+        <p>Fonte: {{ fonte_dados }}{% if data_extracao %} · extração {{ data_extracao }}{% endif %}.</p>
+      </header>
+      <div class="calor-map" id="map-sinan" role="img" aria-label="Mapa de calor das notificações do SINAN por UF"></div>
+      <div class="calor-status" id="st-sinan" aria-live="polite">Carregando…</div>
+    </section>
+    <section class="calor-card" aria-labelledby="t-sipia">
+      <header class="calor-card-head">
+        <h2 id="t-sipia">SIPIA-CT — registros dos Conselhos Tutelares</h2>
+        <p>Fonte: SIPIA-CT (Ministério dos Direitos Humanos e da Cidadania).</p>
+      </header>
+      <div class="calor-map" id="map-sipia" role="img" aria-label="Mapa de calor dos registros do SIPIA-CT por UF"></div>
+      <div class="calor-status" id="st-sipia" aria-live="polite">Carregando…</div>
+    </section>
+  </div>
+
+  <h2 class="h5 mb-2">Estados ao longo dos anos</h2>
+  <p class="calor-nota">Cada célula é a quantidade daquela UF naquele ano; quanto mais escura, maior o valor dentro da própria tabela.
+    O último ano de cada fonte ainda é parcial.</p>
+  <div class="calor-grids">
+    <section class="calor-card">
+      <header class="calor-card-head"><h2>SINAN — UF × ano</h2></header>
+      <div class="calor-grid-wrap" id="grid-sinan"></div>
+    </section>
+    <section class="calor-card">
+      <header class="calor-card-head"><h2>SIPIA-CT — UF × ano</h2></header>
+      <div class="calor-grid-wrap" id="grid-sipia"></div>
+    </section>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+window.MAPA_CALOR = { dataUrl: "{% url 'mapa_calor_data' %}" };
+</script>
+<script defer src="{% static 'painel/js/mapa_calor.js' %}?v=1"></script>
+{% endblock %}
